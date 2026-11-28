@@ -72,7 +72,7 @@ _Status: complete; live provider linking, polling, sync, and in-game local-card 
 - [x] Drive the local placeholder card from real linked state.
 - [x] Load-test the scheduler and review Last.fm terms/limits before public use.
   - Simulated tests cover 100 worst-case active accounts across 1,000 installation notifications and 200 mixed-use cached accounts.
-  - The provider publishes no guaranteed numeric quota. [`lastfm-compliance.md`](lastfm-compliance.md) records the non-commercial, attribution/link, caching, no-artwork, and public-approval constraints.
+  - The provider publishes no guaranteed numeric quota. [`lastfm-compliance.md`](lastfm-compliance.md) records the non-commercial, attribution/link, and caching constraints, and the owner's 2026-11-28 decisions on artwork and provider contact.
   - A real Last.fm account completed web authorization through the private tailnet backend; adaptive polling returned the active track through sync and the v0.1.4 plugin rendered it in game.
 
 **Exit:** Private mode provides reliable local listening state without unbounded upstream traffic.
@@ -131,7 +131,7 @@ This phase is intentionally collaborative with the product owner.
 - [x] Finalize the card's visual design: typography, sizing, spacing, conditional artwork layout, and surface treatment.
   - Product-owner refinement established the final visual baseline: content-sized up to 297×75.2 px with uniform 10 px outer padding, 55.2×55.2 conditional artwork explicitly centered with no reserved gap or fallback when unavailable, a 10 px artwork-to-text gap, bottom-aligned 20%-larger close-set typography, a slow seamless leftward marquee for overflowing title text and three-dot truncation for overflowing artist text, a configurable FFXIV-style charcoal surface defaulting to 60% opacity, independent 50–150% local/other-player scaling, no plugin/provider label, and a 0.4-yalm world-space safety height. The SVG records the maximum-width artwork layout.
   - The bounded background texture pipeline retires covers no longer referenced by the snapshot and retries transient loads with backoff; listening-state changes request an immediate card snapshot refresh.
-  - Last.fm artwork is disabled by default. The controlled development backend may explicitly enable image mapping for private or invited external in-game testing at the product owner's direction, but broader public rollout remains blocked until permission is recorded.
+  - Last.fm artwork is disabled by default in code. The XIV.fm deployment explicitly enables image mapping, and by owner decision (2026-11-28) it stays enabled for the public release.
 - [x] Render listening cards only while a synchronized track is playing.
   - Not-playing, unavailable, and unlinked states remain visible in settings and diagnostics but create no local or remote status-placeholder card. Developer mock cards remain an explicit diagnostics-only placement tool.
 - [x] Add distance-responsive remote card sizing and deliberate track-link interaction.
@@ -149,10 +149,10 @@ This phase is intentionally collaborative with the product owner.
 
 - [ ] Build a pinned non-root ARM64 image.
 - [ ] Add reviewed Compose/Nginx definitions in the infrastructure repository.
-- [ ] Configure secrets outside Git, HTTPS, backups, restore tests, alerts, and rollback.
+- [ ] Configure secrets outside Git, HTTPS, alerts, and rollback. Off-site backups and restore tests are out of scope by owner decision (2026-11-28): the service holds no important data, and a lost database means users link again.
 - [ ] Load-test 100 guaranteed worst-case active listeners, 200 expected mixed-use linked users, and at least 1,000 concurrent plugin sessions.
 - [ ] Validate that the global Last.fm budget cannot be exceeded under reconnects, retries, or manual actions.
-- [ ] Obtain and record Last.fm confirmation for the planned public user/request volume; the internal 3.5 requests/second ceiling is not a provider-granted quota.
+- [x] ~~Obtain and record Last.fm confirmation for the planned public user/request volume.~~ Dropped by owner decision (2026-11-28): Last.fm will not be contacted before launch. The internal 3.5 requests/second ceiling stays the only limit, so the load test must show it holds.
 - [ ] Complete security, privacy, Dalamud policy, dependency, and operational reviews.
 - [ ] Run a private alpha, staged beta, and measured release.
 
@@ -173,4 +173,4 @@ This phase is intentionally collaborative with the product owner.
 1. Validate automatic Custom selection after both create and join, the disclosure-table management flow, and playing-only card visibility in game.
 2. Reconfirm the final independent card-size controls and `.FM` server-info-bar states, then close Phase 6.
 3. Defer manual multi-account social testing to the private alpha; existing automated and disposable-stack coverage remains the current acceptance basis.
-4. Continue Phase 7 production hardening while keeping public rollout blocked on the Last.fm approval and capacity gates.
+4. Continue Phase 7 production hardening. Public rollout is gated on the load test and an external alert, not on Last.fm approval (owner decision, 2026-11-28).

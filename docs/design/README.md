@@ -25,7 +25,7 @@ The default 60%-opaque FFXIV-style charcoal surface separates the card from both
 
 The card exists only for a synchronized `playing` observation with track metadata. Nothing is rendered for not-playing, unavailable, or unlinked state; there is no status placeholder. The card contains no `XIV.fm` heading, separator, or `Last.fm` suffix. Cards ignore mouse input during normal gameplay; while Alt is held, cards carrying a validated Last.fm HTTPS track URL accept hover/click input, provide an immediate accent-border and pointer response, and open the track in the operating-system browser. The card bottom is projected from a point 0.4 yalms above the game's pose-aware nameplate anchor. Dalamud's global UI scale is applied uniformly, then the appropriate local/other-player size setting scales the complete card without changing its proportions.
 
-Last.fm artwork testing is explicitly enabled only on the controlled development backend for private or invited external testing at the product owner's direction; broader public artwork rollout remains blocked under the current compliance review.
+Last.fm artwork is enabled for testing and, by owner decision (2026-11-28), for the public release.
 
 Settings windows use a separate palette: gold (`#DEBA73`) for primary controls, red only for destructive actions, and orange for warnings. Overlay settings draw their preview with the same painter as the in-game cards.
 

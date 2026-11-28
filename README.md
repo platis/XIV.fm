@@ -40,7 +40,7 @@ Implemented:
 
 Not yet implemented:
 
-- Broader public use of provider album covers, which remains blocked until an artwork source grants appropriate permission; controlled private or invited external testing can explicitly opt in at the product owner's direction.
+- Nothing outstanding here. Provider album covers stay enabled for the public release by owner decision (2026-11-28); see [`docs/lastfm-compliance.md`](docs/lastfm-compliance.md).
 
 ## Install the development build
 
@@ -60,7 +60,7 @@ Install XIV.fm and connect Last.fm from the Account screen. The plugin uses the 
 https://api.xivfm.form-a.page
 ```
 
-Existing installations configured with the former placeholder, Funnel address, or public endpoint under Development server are migrated automatically. The endpoint is temporary and intended only for invited testing. At the product owner's direction, Last.fm artwork is enabled for this controlled test; linking, listening-state sync, Public presence, and Custom Relays are available.
+Existing installations configured with the former placeholder, Funnel address, or public endpoint under Development server are migrated automatically. The endpoint is temporary and intended only for invited testing. Last.fm artwork is enabled by owner decision and stays enabled for the public release; linking, listening-state sync, Public presence, and Custom Relays are available.
 
 ## Documentation
 
@@ -89,7 +89,7 @@ tests/XIV.fm.Server.Tests      Server integration and credential-lifecycle tests
 docs/                          Product, OpenAPI, architecture, and delivery decisions
 ```
 
-An ARM64 controlled-test backend stack is running with PostgreSQL persistence, ephemeral Redis, no published container ports, and conventional public HTTPS through Nginx at the owned `api.xivfm.form-a.page` hostname. Last.fm credentials are configured outside Git, artwork is explicitly enabled for the controlled test, and browser proof, linked sync, and in-game card behavior have been validated. See [`src/XIV.fm.Server.Api/README.md`](src/XIV.fm.Server.Api/README.md) for development and runtime details.
+An ARM64 controlled-test backend stack is running with PostgreSQL persistence, ephemeral Redis, no published container ports, and conventional public HTTPS through Nginx at the owned `api.xivfm.form-a.page` hostname. Last.fm credentials are configured outside Git, artwork is enabled by owner decision, and browser proof, linked sync, and in-game card behavior have been validated. See [`src/XIV.fm.Server.Api/README.md`](src/XIV.fm.Server.Api/README.md) for development and runtime details.
 
 ## Development controls
 

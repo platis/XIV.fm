@@ -149,7 +149,7 @@ Listening status is one of:
 
 The plugin renders a listening card only for `playing` with a present track. `notPlaying` and `unavailable` remain explicit transport and diagnostics states but do not create local or remote placeholder cards.
 
-The `albumArtUrl` field remains nullable. Last.fm artwork mapping is disabled by default because the reviewed provider terms exclude artwork. The controlled development backend can explicitly opt in at the product owner's direction to map a safe HTTPS provider image for private or invited external card testing; broader public deployments must keep it disabled unless the compliance review and provider permission are updated.
+The `albumArtUrl` field remains nullable. Last.fm artwork mapping is disabled by default because the reviewed provider terms exclude artwork. The XIV.fm deployment explicitly opts in, by owner decision (2026-11-28), to map a safe HTTPS provider image for both testing and the public release; see [`lastfm-compliance.md`](lastfm-compliance.md).
 
 `isStale` explicitly describes cached freshness. Playing observations become stale after 60 seconds and not-playing observations after 180 seconds. During provider errors the last cache remains available and its age continues increasing; a missing or expired cache returns `unavailable`. `observedAt` is null only when no upstream observation exists.
 
