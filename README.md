@@ -152,6 +152,12 @@ Run the 15-minute load test against a disposable stack and a fake Last.fm (see `
 ./scripts/load-test.sh <results-directory>
 ```
 
+The 15-minute Last.fm budget test uses the same stack and checks that nothing pushes XIV.fm past 5 requests/second:
+
+```bash
+./scripts/budget-test.sh <results-directory>
+```
+
 Equivalent commands for `check.sh`:
 
 ```bash

@@ -23,6 +23,8 @@ services:
       XIVFM_LASTFM_SHARED_SECRET: load-test-secret-not-real
       XIVFM_LASTFM_API_BASE_URL: http://fake-lastfm:8080/2.0/
       XIVFM_LASTFM_ARTWORK_ENABLED: "true"
+      # The budget test sends X-Forwarded-For to act as many users on separate addresses.
+      XIVFM_TRUSTED_PROXY_NETWORKS: ${TRUSTED_PROXY_NETWORKS:-}
       ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=xivfm;Username=xivfm;Password=${POSTGRES_PASSWORD:?required}
       ConnectionStrings__Redis: redis:6379,abortConnect=false
     read_only: true
@@ -114,9 +116,10 @@ services:
       K6_NO_USAGE_REPORT: "true"
     volumes:
       - ./sync.js:/load/sync.js:ro
+      - ./budget.js:/load/budget.js:ro
       - ${LOAD_DATA_DIR:?required}/installations.json:/load/installations.json:ro
       - ${LOAD_DATA_DIR:?required}/results:/results
-    command: ["run", "--quiet", "--summary-export", "/results/k6-summary.json", "/load/sync.js"]
+    command: ["run", "--quiet", "--summary-export", "/results/k6-summary.json", "/load/${K6_SCRIPT:-sync.js}"]
     deploy:
       resources:
         limits:

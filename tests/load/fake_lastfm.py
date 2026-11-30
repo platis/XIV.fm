@@ -1,4 +1,4 @@
-"""Fake Last.fm user.getRecentTracks endpoint for XIV.fm load tests.
+"""Fake Last.fm user.getRecentTracks and auth.getSession endpoints for XIV.fm load tests.
 
 It never contacts Last.fm. Users whose name ends in an even number are "playing"; each playing user's
 track changes every TRACK_SECONDS and the title carries the change time so clients can measure how long a
@@ -25,6 +25,7 @@ users: Counter = Counter()
 last_request: dict[str, float] = {}
 user_gaps: dict[str, list[float]] = {}
 outcomes: Counter = Counter()
+methods: Counter = Counter()
 recent: deque = deque(maxlen=100_000)
 control = {"error_rate": 0.0, "latency_ms": 0, "down": False}
 
@@ -51,16 +52,10 @@ def stats() -> dict:
         now = time.time()
         seconds = sorted(requests_per_second)
         peak_1s = max(requests_per_second.values(), default=0)
-        peak_10s = 0.0
-        window: deque = deque()
-        running = 0
-        for second in range(int(started), int(now) + 1):
-            count = requests_per_second.get(second, 0)
-            window.append(count)
-            running += count
-            if len(window) > 10:
-                running -= window.popleft()
-            peak_10s = max(peak_10s, running / 10)
+        counts = [requests_per_second.get(second, 0) for second in range(int(started), int(now) + 1)]
+        peak_10s = peak_window(counts, 10) / 10
+        peak_60s = peak_window(counts, 60)
+        peak_300s = peak_window(counts, 300)
         gaps = sorted(g for values in user_gaps.values() for g in values)
         total = sum(requests_per_second.values())
         elapsed = max(1.0, (seconds[-1] - seconds[0] + 1) if seconds else 1.0)
@@ -70,6 +65,10 @@ def stats() -> dict:
             "average_per_second": round(total / elapsed, 3),
             "peak_1s": peak_1s,
             "peak_10s_average": round(peak_10s, 3),
+            "peak_60s_requests": peak_60s,
+            "peak_300s_requests": peak_300s,
+            "peak_300s_average": round(peak_300s / 300, 3),
+            "methods": dict(methods),
             "distinct_users": len(users),
             "outcomes": dict(outcomes),
             "per_user_gap_seconds": {
@@ -80,6 +79,17 @@ def stats() -> dict:
             "per_second": {str(s): requests_per_second[s] for s in seconds},
             "control": dict(control),
         }
+
+
+def peak_window(counts: list[int], width: int) -> int:
+    """Largest number of requests in any `width` consecutive seconds."""
+    best = running = 0
+    for index, count in enumerate(counts):
+        running += count
+        if index >= width:
+            running -= counts[index - width]
+        best = max(best, running)
+    return best
 
 
 def percentile(values: list[float], fraction: float) -> float | None:
@@ -112,15 +122,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(404, {"error": 3, "message": "Invalid method"})
 
         query = parse_qs(url.query)
-        user = query.get("user", [""])[0]
+        method = query.get("method", [""])[0]
+        user = query.get("user", [""])[0] if method != "auth.getSession" else ""
         now = time.time()
         with lock:
             requests_per_second[int(now)] += 1
-            users[user] += 1
-            previous = last_request.get(user)
-            if previous is not None:
-                user_gaps.setdefault(user, []).append(now - previous)
-            last_request[user] = now
+            methods[method] += 1
+            if user:
+                users[user] += 1
+                previous = last_request.get(user)
+                if previous is not None:
+                    user_gaps.setdefault(user, []).append(now - previous)
+                last_request[user] = now
             current = dict(control)
 
         if current["latency_ms"]:
@@ -131,7 +144,11 @@ class Handler(BaseHTTPRequestHandler):
         if random.random() < current["error_rate"]:
             outcomes["error"] += 1
             return self.send_json(200, {"error": 8, "message": "Operation failed"})
-        if query.get("method", [""])[0] != "user.getRecentTracks":
+        if method == "auth.getSession":
+            outcomes["ok"] += 1
+            token = query.get("token", ["unknown"])[0]
+            return self.send_json(200, {"session": {"name": f"Linker{abs(hash(token)) % 1_000_000}", "key": "fake", "subscriber": 0}})
+        if method != "user.getRecentTracks":
             return self.send_json(400, {"error": 3, "message": "Invalid method"})
 
         outcomes["ok"] += 1

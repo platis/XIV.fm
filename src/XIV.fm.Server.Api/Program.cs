@@ -149,10 +149,12 @@ builder.Services.AddSingleton(new LastFmAuthorizationOptions(
         builder.Environment.IsDevelopment()),
     LastFmAuthorizationOptions.DefaultBrowserBaseUri,
     lastFmArtworkEnabled));
-builder.Services.AddHttpClient<LastFmAuthorizationClient>(ConfigureLastFmHttpClient);
+builder.Services.AddHttpClient<LastFmAuthorizationClient>(ConfigureLastFmHttpClient)
+    .ConfigurePrimaryHttpMessageHandler(CreateLastFmHttpHandler);
 builder.Services.AddSingleton<ILastFmAuthorizationClient>(services =>
     services.GetRequiredService<LastFmAuthorizationClient>());
-builder.Services.AddHttpClient<LastFmRecentTracksClient>(ConfigureLastFmHttpClient);
+builder.Services.AddHttpClient<LastFmRecentTracksClient>(ConfigureLastFmHttpClient)
+    .ConfigurePrimaryHttpMessageHandler(CreateLastFmHttpHandler);
 builder.Services.AddSingleton<ILastFmRecentTracksClient>(services =>
     services.GetRequiredService<LastFmRecentTracksClient>());
 builder.Services.AddSingleton(ListeningPollingOptions.Default);
@@ -319,6 +321,9 @@ static void ConfigureLastFmHttpClient(HttpClient client)
     client.MaxResponseContentBufferSize = 64 * 1024;
     client.DefaultRequestHeaders.UserAgent.ParseAdd("XIV.fm/0.1");
 }
+
+// Every Last.fm request must pass the budget; a followed redirect would be a second, unbudgeted request.
+static HttpMessageHandler CreateLastFmHttpHandler() => new SocketsHttpHandler { AllowAutoRedirect = false };
 
 static RateLimitPartition<string> CreateIpRateLimiterPartition(HttpContext context, int permitsPerMinute)
 {

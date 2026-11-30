@@ -45,3 +45,30 @@ On 2026-11-30 the owner raised the budget to Last.fm's last published limit (5 r
 The 5/s run used a burst of 5 on a 5/s refill, which allows 1,505 requests in a 5-minute window, and the busiest window reached 5.007/s. The refill is now 4.95/s, which caps any 5-minute window at about 4.97/s. The 1-second peak of 10 requests is the startup burst crossing a second boundary.
 
 At about 5 requests/s, track changes stay within 30 s up to roughly 75 playing accounts if nothing else needs polling. Past that, freshness degrades in proportion to demand rather than exceeding the budget.
+
+## Budget test
+
+`scripts/budget-test.sh <results-directory>` uses the same disposable stack to check that nothing pushes XIV.fm past its Last.fm budget. The fake Last.fm also answers `auth.getSession`, so account linking is counted. 1,000 installations of 200 accounts run through five 3-minute phases, and 50 extra users on separate forwarded addresses link Last.fm accounts back to back in two of them:
+
+| Phase | What happens |
+|---|---|
+| steady | plugins follow the server's sync hints |
+| storm | every plugin resyncs every second as if just reconnected, flipping Public/Private each time |
+| links | the 50 users start and approve links back to back |
+| restarts | Redis restarts (the budget key is lost), then the API; halfway through, every Last.fm request fails |
+| combined | storm and link flood together, Last.fm healthy |
+
+It passes if no 5-minute window holds more than 1,505 Last.fm requests: 1,500 (5/s) plus the one burst of 5 the recreated budget allows after the Redis restart.
+
+### Result (2026-11-30)
+
+| Measure | Result |
+|---|---|
+| Last.fm requests, busiest 5 minutes | 1,488 (4.96/s), limit 1,505 |
+| Last.fm requests, busiest minute / second | 300 (5.00/s) / 9 |
+| Rate by phase | steady 4.84/s, storm 4.95/s, links 4.95/s, restarts 4.52–4.95/s, combined 4.93/s |
+| Requests by method | 4,036 `user.getRecentTracks`, 435 `auth.getSession` |
+| Links | 1,500 started, 422 completed; 1,612 starts refused by the per-address limit; 1,078 refused because the budget queue was full or Last.fm was failing |
+| API after the run | healthy |
+
+Resyncing, visibility changes and reconnects add no Last.fm requests: polling depends only on which accounts are online, and each account has one poll lease. Account linking and polling share the same budget. When more than 20 requests are already waiting, new ones are refused instead of queued, so a link flood makes links and polls fail without raising the rate. A failed Last.fm request is retried only after a randomized backoff that doubles with each failure (up to 5, 10, 20 s and so on), and the retry also passes the budget. If Redis is unreachable, no Last.fm request is sent. The Last.fm HTTP clients do not follow redirects, so every request that reaches Last.fm has passed the budget.
