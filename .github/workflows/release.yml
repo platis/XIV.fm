@@ -79,8 +79,9 @@ jobs:
         run: |
           set -Eeuo pipefail
           tag="v${RELEASE_VERSION}"
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          # Release commits are credited to the maintainer, not the Actions bot.
+          git config user.name platis
+          git config user.email 31666770+platis@users.noreply.github.com
           git add src/XIV.fm.Plugin/XIV.fm.Plugin.csproj repository/pluginmaster.json
           git diff --cached --check
           git commit -m "release: ${tag}"
