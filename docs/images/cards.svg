@@ -1,0 +1,67 @@
+<svg width="640" height="250" viewBox="0 0 640 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>Two XIV.fm listening cards</title>
+  <desc>A regular listening card with album artwork, and the developer's card with its prismatic frame, over a dusky scene. Artwork is illustrative.</desc>
+  <defs>
+    <linearGradient id="scene" x1="0" y1="0" x2="640" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1B2433"/>
+      <stop offset="0.55" stop-color="#3A4A5E"/>
+      <stop offset="1" stop-color="#8E9A9F"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="520" cy="40" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F4D9A6" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#F4D9A6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="card-shadow" x="-5%" y="-15%" width="110%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <linearGradient id="cover-a" x1="0" y1="0" x2="55.2" y2="55.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6A8CAF"/>
+      <stop offset="1" stop-color="#2E3E5C"/>
+    </linearGradient>
+    <linearGradient id="cover-b" x1="0" y1="55.2" x2="55.2" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C2533A"/>
+      <stop offset="1" stop-color="#F0B35A"/>
+    </linearGradient>
+    <linearGradient id="prism" x1="0" y1="0" x2="250" y2="75.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF9B9B"/>
+      <stop offset="0.2" stop-color="#FFD58C"/>
+      <stop offset="0.4" stop-color="#C8F59A"/>
+      <stop offset="0.6" stop-color="#8FE3F0"/>
+      <stop offset="0.8" stop-color="#A9A6FF"/>
+      <stop offset="1" stop-color="#F4A3E6"/>
+    </linearGradient>
+    <clipPath id="art"><rect x="10" y="10" width="55.2" height="55.2" rx="3"/></clipPath>
+  </defs>
+
+  <rect width="640" height="250" rx="10" fill="url(#scene)"/>
+  <rect width="640" height="250" rx="10" fill="url(#glow)"/>
+
+  <!-- Regular card -->
+  <g transform="translate(36 38)">
+    <rect width="262" height="75.2" rx="5" fill="#2B2B2B" fill-opacity="0.6" filter="url(#card-shadow)"/>
+    <rect x="0.5" y="0.5" width="261" height="74.2" rx="4.5" stroke="white" stroke-opacity="0.14"/>
+    <path d="M5 1H257" stroke="white" stroke-opacity="0.12" stroke-linecap="round"/>
+    <g clip-path="url(#art)">
+      <rect x="10" y="10" width="55.2" height="55.2" fill="url(#cover-a)"/>
+      <circle cx="47" cy="26" r="12" fill="#E8EEF5" fill-opacity="0.75"/>
+      <path d="M10 52 L30 38 L44 48 L65.2 34 V65.2 H10 Z" fill="#1C2740" fill-opacity="0.85"/>
+    </g>
+    <rect x="10.5" y="10.5" width="54.2" height="54.2" rx="2.5" stroke="white" stroke-opacity="0.14"/>
+    <text x="75.2" y="44.6" fill="white" font-family="Segoe UI, sans-serif" font-size="21.6" font-weight="700">Mexican Bandits</text>
+    <text x="75.2" y="65.2" fill="#B3B5BA" font-family="Segoe UI, sans-serif" font-size="19.2">Felt</text>
+  </g>
+
+  <!-- Developer card with prismatic frame -->
+  <g transform="translate(330 136)">
+    <rect width="250" height="75.2" rx="5" fill="#2B2B2B" fill-opacity="0.6" filter="url(#card-shadow)"/>
+    <rect x="0.8" y="0.8" width="248.4" height="73.6" rx="4.4" stroke="url(#prism)" stroke-width="1.6"/>
+    <g clip-path="url(#art)">
+      <rect x="10" y="10" width="55.2" height="55.2" fill="url(#cover-b)"/>
+      <circle cx="37.6" cy="37.6" r="16" fill="none" stroke="#2B1A14" stroke-opacity="0.55" stroke-width="5"/>
+      <circle cx="37.6" cy="37.6" r="4" fill="#2B1A14" fill-opacity="0.7"/>
+    </g>
+    <rect x="10.5" y="10.5" width="54.2" height="54.2" rx="2.5" stroke="white" stroke-opacity="0.14"/>
+    <text x="75.2" y="44.6" fill="white" font-family="Segoe UI, sans-serif" font-size="21.6" font-weight="700">Meat Grinder</text>
+    <text x="75.2" y="65.2" fill="#B3B5BA" font-family="Segoe UI, sans-serif" font-size="19.2">Madvillain</text>
+  </g>
+</svg>
