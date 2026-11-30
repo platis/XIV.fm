@@ -1,4 +1,6 @@
-# XIV.fm
+<p align="center"><img src="docs/images/logo-160.png" alt="XIV.fm logo" width="120"></p>
+
+<h1 align="center">XIV.fm</h1>
 
 XIV.fm is a Dalamud plugin for Final Fantasy XIV that shows what you're listening to on Last.fm on a small card above your character, for the friends and nearby players you choose.
 

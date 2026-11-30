@@ -17,6 +17,7 @@
     "DalamudApiLevel": 15,
     "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.0/latest.zip",
     "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.0/latest.zip",
-    "RepoUrl": "https://github.com/platis/XIV.fm"
+    "RepoUrl": "https://github.com/platis/XIV.fm",
+    "IconUrl": "https://raw.githubusercontent.com/platis/XIV.fm/main/images/icon.png"
   }
 ]

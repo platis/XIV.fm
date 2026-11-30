@@ -62,6 +62,12 @@ class PluginMasterTests(unittest.TestCase):
         self.assertEqual(expected, entry["DownloadLinkInstall"])
         self.assertEqual("XIV.fm", entry["InternalName"])
         self.assertEqual("0.1.0.0", entry["AssemblyVersion"])
+        self.assertNotIn("IconUrl", entry)
+
+        icon = "https://raw.githubusercontent.com/platis/XIV.fm/main/images/icon.png"
+        with_icon = pluginmaster_script.create_entry(
+            source | {"IconUrl": icon}, "0.1.0", "v0.1.0", "Initial test build.")
+        self.assertEqual(icon, with_icon["IconUrl"])
 
     def test_rejects_mismatched_built_version(self) -> None:
         with self.assertRaisesRegex(ValueError, "does not match"):

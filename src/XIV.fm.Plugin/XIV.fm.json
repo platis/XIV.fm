@@ -13,5 +13,6 @@
     "overlay"
   ],
   "DalamudApiLevel": 15,
-  "LoadPriority": 0
+  "LoadPriority": 0,
+  "IconUrl": "https://raw.githubusercontent.com/platis/XIV.fm/main/images/icon.png"
 }

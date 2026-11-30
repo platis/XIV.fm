@@ -52,6 +52,7 @@ def create_entry(source: dict[str, object], version: str, tag: str, changelog: s
         "DownloadLinkInstall": download_url,
         "DownloadLinkUpdate": download_url,
         "RepoUrl": f"https://github.com/{REPOSITORY}",
+        **({"IconUrl": source["IconUrl"]} if "IconUrl" in source else {}),
     }
 
 
