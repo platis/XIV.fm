@@ -1,186 +1,125 @@
 # XIV.fm
 
-XIV.fm is a new Dalamud plugin and companion service that displays Last.fm listening presence on cards anchored above player nameplates in Final Fantasy XIV.
+XIV.fm is a Dalamud plugin for Final Fantasy XIV that shows what you're listening to on Last.fm on a small card above your character, for the friends and nearby players you choose.
 
-This repository is a greenfield implementation. The approved card and settings designs are implemented and have completed representative in-game visual validation.
+It's in **beta**. Builds are prereleases from this repository, not the official Dalamud plugin list.
 
-## Current status
+## Install
 
-The current development slice links Last.fm through the browser, synchronizes cached listening state, publishes Public or membership-authorized Custom Relay presence, and renders listening state above matched characters using typed Dalamud APIs and world-to-screen projection. Local, remote, and developer-only mock cards share one renderer driven by immutable snapshots.
+1. In game, open Dalamud Settings (`/xlsettings`) → **Experimental** → **Custom Plugin Repositories**.
+2. Add this URL, tick it, and save:
 
-Implemented:
+   ```text
+   https://raw.githubusercontent.com/platis/XIV.fm/main/repository/pluginmaster.json
+   ```
 
-- Exact `XIV.fm` product, assembly, manifest, and C# namespace naming.
-- Dalamud API 15 plugin scaffold.
-- Dalamud-independent plugin core project.
-- Atomic immutable overlay-state snapshots.
-- One local/remote player-card rendering path.
-- Pose-aware anchoring from the game's current nameplate world position, including emote and mount offsets.
-- A refined compact listening card, content-sized up to 297×75.2 px, with uniform 10 px outer padding, a 10 px artwork/text gap, explicitly centered artwork, bottom-aligned text, a slow seamless title marquee and three-dot artist truncation for overflow, a configurable FFXIV-style charcoal surface defaulting to 60% opacity, independent 50–150% local/other-player sizing, smooth distance-based remote scaling with a 50% readability floor, optional cover artwork with no reserved gap when unavailable, and a 0.4-yalm nameplate safety height.
-- Strict character name and home-world matching.
-- Typed location snapshots using current world, territory, map, and instance IDs.
-- Immediate snapshot invalidation/wake-up for login, logout, and location changes.
-- Duty participation gating that hides cards and blocks future server requests while bound by duty.
-- Versioned v1 sync transport contracts and an OpenAPI 3.1 document.
-- ASP.NET Core modular monolith with authenticated sync, bounded validation, structured errors, request IDs, health checks, rate limits, and metrics instrumentation.
-- PostgreSQL credential persistence/migrations, Redis heartbeat TTLs, credential lifecycle endpoints, and a disposable loopback-only container integration stack.
-- A typed plugin network client and cancellable duty-aware development sync coordinator.
-- Ten-minute replay-protected Last.fm browser-link sessions, server-side ownership proof, canonical account persistence, and proof-gated installation credentials.
-- Normalized cached Last.fm listening state with Redis single-flight leases, a distributed 5-request/second budget, playing-first adaptive 15/60-second polling, jitter, backoff, circuit breaking, and explicit stale metadata through five-second sync.
-- Duty-gated plugin browser linking with automatic default-browser launch, persistent manual reopen/copy fallbacks, persisted installation credentials, playing-only local cards that disappear when nothing is playing or listening state is unavailable, explicit stale metadata in sync/diagnostics, and Last.fm track/profile links.
-- Private/Public selection, shared 20-second location snapshots with opaque versions and metrics, strict loaded-character matching, and server-authoritative remote listening cards.
-- Custom Relay ownership, bounded membership, soft deletion, replay-safe creation, hashed single-use invitations, join/leave/kick restrictions, and durable quota enforcement.
-- Membership-authorized Custom sync and shared Relay/location snapshots with revision-based immediate kick invalidation.
-- A brief first-run welcome with plain-language product guidance, direct Last.fm linking, and a GitHub link, followed by a cohesive FFXIV-style charcoal settings window with live link/sync states, safe Last.fm disconnection, Overlay controls, direct privacy choices, and table-based Custom Relay details and owner controls. Runtime diagnostics and private-test server configuration stay hidden unless `/xivfm dev` is entered.
-- A native `.fm` server-info-bar shortcut that uses the bar’s default yellow while cards are visible and grey while hidden; left-click toggles cards and right-click opens settings.
-- Independent global and own-card visibility controls, plus client-side remote distance filtering defaulting to 8 yalms and clamped to 1–20. Other players’ cards shrink smoothly beyond 2 yalms toward the configured limit.
-- Hold-Alt card interaction that preserves normal click-through gameplay, highlights hovered listening cards immediately, and opens validated Last.fm HTTPS track links in the operating-system browser.
-- `/xivfm status` diagnostics for matching, range, projection, rendering, and location.
-- Unit-tested anchoring, identity, snapshot, and visibility behavior.
+3. Open the plugin installer (`/xlplugins`), search for **XIV.fm**, and install it.
 
-Not yet implemented:
+Updates arrive through the plugin installer like any other plugin.
 
-- Nothing outstanding here. Provider album covers stay enabled for the public release by owner decision (2026-11-28); see [`docs/lastfm-compliance.md`](docs/lastfm-compliance.md).
+## Get started
 
-## Install the development build
+1. The first time, XIV.fm opens a short welcome. Choose **Link Last.fm**.
+2. Your browser opens Last.fm. Approve XIV.fm there, then return to the game. If the browser didn't open, use **Open Last.fm authorization** or **Copy connection link** in the Account tab.
+3. Play music with your usual Last.fm scrobbler. While a track is playing, your card appears above your character.
 
-In Dalamud Settings, open **Experimental → Custom Plugin Repositories** and add:
+XIV.fm never asks for your Last.fm password and can't post to your Last.fm account. Your Last.fm profile needs to show recent listening; if it's hidden there, XIV.fm can't see what you're playing.
 
-```text
-https://raw.githubusercontent.com/platis/XIV.fm/main/repository/pluginmaster.json
-```
+## Who sees your card
 
-Save the settings, open the plugin installer, search for **XIV.fm**, and install it. Development releases are prereleases intended for in-game testing and are not an official Dalamud repository listing.
+Choose in the **Privacy** tab:
 
-## Join the invited external test
+- **Private:** only you see your card.
+- **Public:** other XIV.fm players in the same zone see it when they're near you.
+- **Custom:** only members of the Relays you pick see it.
 
-Install XIV.fm and connect Last.fm from the Account screen. The plugin uses the invited public test endpoint by default with no URL entry or development-server toggle required:
+### Relays
 
-```text
-https://api.xivfm.form-a.page
-```
+A Relay is a private group, such as your static, FC or friends. In the **Relays** tab:
 
-Existing installations configured with the former placeholder, Funnel address, or public endpoint under Development server are migrated automatically. The endpoint is temporary and intended only for invited testing. Last.fm artwork is enabled by owner decision and stays enabled for the public release; linking, listening-state sync, Public presence, and Custom Relays are available.
+- **Join a Relay:** paste an invitation someone shared with you.
+- **Your Relays:** open a Relay with its arrow to see its members and owner, or to leave it. Owners also rename it, create and revoke invitations, remove members, and delete it.
+- **Create a Relay:** you can own up to three. Joining or creating one selects it and switches you to Custom.
 
-## Documentation
+Invitations work once and expire after seven days. You can share with up to five Relays at a time.
 
-- [`docs/product.md`](docs/product.md) — product scope and terminology.
-- [`docs/xivauth.md`](docs/xivauth.md) — planned XIVAuth character verification.
-- [`docs/api-v1.md`](docs/api-v1.md) — frozen v1 sync behavior and wire contract.
-- [`docs/architecture.md`](docs/architecture.md) — target plugin/server architecture.
-- [`docs/plan.md`](docs/plan.md) — phased delivery plan and acceptance criteria.
-- [`docs/relays.md`](docs/relays.md) — Custom Relay API, authorization, and limits.
-- [`docs/releasing.md`](docs/releasing.md) — automated prerelease process.
-- [`docs/lastfm-compliance.md`](docs/lastfm-compliance.md) — reviewed provider constraints and public-use gates.
-- [`docs/adr/`](docs/adr/) — approved architecture decisions and safety reviews.
-- [`CHANGELOG.md`](CHANGELOG.md) — user-visible release history.
+## Cards
 
-## Repository layout
+- Cards appear only while a track is playing, and follow characters as they move, emote or mount.
+- Other players' cards show within 8 yalms by default and shrink with distance.
+- **Hold Alt** to interact with cards: click to open the track on Last.fm, right-click to hide that player. Hidden players can be shown again in the **Privacy** tab. Without Alt, cards never get in the way of clicks.
+- The **`.fm`** entry in the server info bar shows or hides all cards (yellow: shown, grey: hidden). Right-click it for settings.
+- The **Overlay** tab has a live preview. Pick **My card** or **Other players** to adjust that card's visibility, background opacity, size and, for other players, distance.
+- Cards hide and XIV.fm sends nothing while you're in a duty.
+- The developer's card has a prismatic frame; Alt-clicking it opens their Ko-fi page.
+
+## Commands
 
 ```text
-src/XIV.fm.Contracts/          Versioned plugin/server transport contracts
-src/XIV.fm.Plugin/             Dalamud adapter and ImGui presentation
-src/XIV.fm.Plugin.Core/        Dalamud-independent plugin behavior
-src/XIV.fm.Plugin.Network/     Typed bounded HTTP client
-src/XIV.fm.Server.*/           API, Application, Domain, and Infrastructure modules
-tests/XIV.fm.Contracts.Tests   Wire-format contract tests
-tests/XIV.fm.Plugin.Core.Tests Core unit tests
-tests/XIV.fm.Server.DurableTests PostgreSQL and Redis adapter tests
-tests/XIV.fm.Server.Tests      Server integration and credential-lifecycle tests
-docs/                          Product, OpenAPI, architecture, and delivery decisions
+/xivfm                          Open settings
+/xivfm link                     Connect Last.fm
+/xivfm toggle                   Show or hide all cards
+/xivfm lastfm                   Open your current track, or your Last.fm profile
+/xivfm visibility private|public
+/xivfm range <1-20>             Distance for other players' cards, in yalms
+/xivfm status                   Print diagnostics (useful for bug reports)
 ```
 
-An ARM64 controlled-test backend stack is running with PostgreSQL persistence, ephemeral Redis, no published container ports, and conventional public HTTPS through Nginx at the owned `api.xivfm.form-a.page` hostname. Last.fm credentials are configured outside Git, artwork is enabled by owner decision, and browser proof, linked sync, and in-game card behavior have been validated. See [`src/XIV.fm.Server.Api/README.md`](src/XIV.fm.Server.Api/README.md) for development and runtime details.
+## Good to know
 
-## Development controls
+- A new track usually shows within half a minute. Some scrobblers report "now playing" to Last.fm late, and XIV.fm can only show what Last.fm knows.
+- Titles in a few scripts, such as simplified Chinese or some accented letters, may show as boxes: Dalamud's default font doesn't include them.
+- Tracks without a cover show a placeholder.
+
+## Privacy
+
+[`PRIVACY.md`](PRIVACY.md) explains what XIV.fm stores, for how long, and who sees it. **Delete XIV.fm account** in the Account tab removes everything.
+
+## Help and support
+
+- Bugs and questions: [GitHub issues](https://github.com/platis/XIV.fm/issues). Include the output of `/xivfm status`.
+- Enjoying XIV.fm? You can support it on [Ko-fi](https://ko-fi.com/kynho).
+
+---
+
+## For developers
+
+The plugin (Dalamud API 15, .NET 10) talks to an ASP.NET Core server backed by PostgreSQL (accounts, devices, Relays) and Redis (presence, listening cache, Last.fm request budget). The server polls Last.fm for online accounts within a shared 5 requests/second budget; plugins sync every few seconds and receive shared, location-scoped snapshots.
 
 ```text
-/xivfm              Open XIV.fm settings
-/xivfm link         Open settings and start duty-gated Last.fm browser authorization
-/xivfm toggle       Toggle all cards
-/xivfm lastfm       Open the current track or linked Last.fm profile
-/xivfm visibility <private|public>
-                    Select private or location-scoped publication
-/xivfm mock         Toggle mock cards on loaded remote players
-/xivfm range <1-20> Set the remote render distance in yalms
-/xivfm status       Print account, sync, and rendering diagnostics
-/xivfm dev          Reveal the Diagnostics tab for the current plugin session
+src/XIV.fm.Contracts/        Versioned plugin/server contracts (OpenAPI in docs/openapi)
+src/XIV.fm.Plugin/           Dalamud adapter and ImGui UI
+src/XIV.fm.Plugin.Core/      Dalamud-independent plugin logic
+src/XIV.fm.Plugin.Network/   HTTP client
+src/XIV.fm.Server.*/         API, Application, Domain, Infrastructure
+tests/                       Unit, durable (PostgreSQL/Redis), contract and load tests
 ```
 
-Remote mock state is disabled by default and exists only to validate matching, distance, and nameplate placement. The Diagnostics tab—including private development-server configuration—is hidden until `/xivfm dev` is entered and is hidden again after the plugin reloads. The color-coded `.fm` shortcut in the native server info bar mirrors the Overlay setting; its tooltip reports whether cards are visible.
+### Build and test
 
-The normal client uses the invited public HTTPS endpoint automatically; explicit development mode additionally accepts loopback HTTP/HTTPS. Listening cards remain click-through during normal gameplay; holding Alt temporarily enables card interaction, and clicking a highlighted card opens its validated Last.fm track link. `/xivfm link` creates a short-lived connection link, attempts to open it in the operating-system default browser, and keeps **Open Last.fm authorization** and **Copy connection link** available in Account settings until linking completes. Successful proof stores the opaque installation credential in Dalamud's local plugin configuration and sync begins automatically. Linking, polling, sync, and rendering all suspend while bound by duty.
-
-## Toolchain
-
-- .NET SDK 10.0.404
-- Dalamud.NET.Sdk 15.0.0
-- Dalamud API 15 development distribution
-
-On Windows with XIVLauncher, `Dalamud.NET.Sdk` discovers the development files automatically. On Linux, set `DALAMUD_HOME` to an extracted current distribution:
+Requires .NET SDK 10.0.404 and the Dalamud API 15 development files. On Windows with XIVLauncher they're found automatically; elsewhere set `DALAMUD_HOME` to an extracted [Dalamud distribution](https://goatcorp.github.io/dalamud-distrib/latest.zip).
 
 ```bash
-export PATH="$HOME/.dotnet:$PATH"
-export DALAMUD_HOME=/srv/cache/dalamud/api15
+./scripts/check.sh            # formatting, lockfiles, unit tests, Release builds
+./scripts/test-durable.sh     # PostgreSQL and Redis adapters (Docker)
+./scripts/test-containers.sh  # containerized API (Docker)
+./scripts/load-test.sh <dir>  # 15-minute load test with a fake Last.fm
+./scripts/budget-test.sh <dir> # checks nothing exceeds the Last.fm budget
 ```
 
-The distribution can be obtained from:
+`/xivfm dev` reveals a Diagnostics tab for the current session, including mock cards on nearby players (`/xivfm mock`) for testing placement.
 
-```text
-https://goatcorp.github.io/dalamud-distrib/latest.zip
-```
+### Docs
 
-Successful CI runs publish an `XIV.fm-development-plugin` artifact containing `latest.zip` for in-game development testing. It is not a production release.
+- [`docs/product.md`](docs/product.md): scope and terminology
+- [`docs/architecture.md`](docs/architecture.md): plugin and server design
+- [`docs/api-v1.md`](docs/api-v1.md) and [`docs/relays.md`](docs/relays.md): API and Relay rules
+- [`docs/plan.md`](docs/plan.md): delivery plan and open items
+- [`docs/xivauth.md`](docs/xivauth.md): planned character verification
+- [`docs/load-test.md`](docs/load-test.md): load and budget test results
+- [`docs/lastfm-compliance.md`](docs/lastfm-compliance.md): Last.fm terms and decisions
+- [`docs/releasing.md`](docs/releasing.md): release process
+- [`docs/adr/`](docs/adr/): architecture decisions
+- [`CHANGELOG.md`](CHANGELOG.md): release history
 
-## Quality gates
-
-Run all formatting, tests, and builds:
-
-```bash
-./scripts/check.sh
-```
-
-Run the PostgreSQL and Redis tests, which need Docker:
-
-```bash
-./scripts/test-durable.sh
-./scripts/test-containers.sh
-```
-
-Run the 15-minute load test against a disposable stack and a fake Last.fm (see `docs/load-test.md`):
-
-```bash
-./scripts/load-test.sh <results-directory>
-```
-
-The 15-minute Last.fm budget test uses the same stack and checks that nothing pushes XIV.fm past 5 requests/second:
-
-```bash
-./scripts/budget-test.sh <results-directory>
-```
-
-Equivalent commands for `check.sh`:
-
-```bash
-dotnet restore XIV.fm.slnx --locked-mode
-dotnet format XIV.fm.slnx --verify-no-changes --no-restore
-dotnet test tests/XIV.fm.Contracts.Tests/XIV.fm.Contracts.Tests.csproj --no-restore -c Release
-dotnet test tests/XIV.fm.Plugin.Core.Tests/XIV.fm.Plugin.Core.Tests.csproj --no-restore -c Release
-dotnet test tests/XIV.fm.Server.Tests/XIV.fm.Server.Tests.csproj --no-restore -c Release
-dotnet build src/XIV.fm.Server.Api/XIV.fm.Server.Api.csproj --no-restore -c Release
-dotnet build src/XIV.fm.Plugin/XIV.fm.Plugin.csproj --no-restore -c Release
-```
-
-## Privacy and secrets
-
-What XIV.fm stores and who sees it: [`PRIVACY.md`](PRIVACY.md).
-
-Never place the Last.fm API secret in the plugin, configuration, manifests, logs, or repository. Social publication will be explicit and will support only:
-
-- **Private** — visible only to the local user.
-- **Public** — shared through a location-scoped snapshot.
-- **Custom Relays** — shared with explicitly joined, invitation-based groups.
-
-## Deployment
-
-The controlled-test backend runs from `/srv/stacks/xivfm`, publishes no host ports, and joins the shared proxy network only so Caddy can reach its internal API listener. Public testing uses `https://api.xivfm.form-a.page`; PostgreSQL and Redis remain internal, and unrelated Tailscale Serve handlers remain private. Sanitized definitions live in the infrastructure repository, while credentials and persistent data remain outside Git. The former IP-derived hostname and Tailscale Funnel were retired on 2026-11-30; plugin v0.1.34 and later move both to the owned hostname at startup.
+Server runtime details are in [`src/XIV.fm.Server.Api/README.md`](src/XIV.fm.Server.Api/README.md). Never commit the Last.fm API secret or any other credential.
