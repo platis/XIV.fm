@@ -87,7 +87,7 @@ public sealed class RelayCoordinator : IDisposable
             return new RelayOperationCompletion(
                 relays.Relays.ToImmutableArray(),
                 MembershipListIsAuthoritative: true,
-                Message: "Relays are up to date.");
+                Message: null);
         },
         RelayRuntimeStatus.Loading,
         out error);
@@ -215,7 +215,7 @@ public sealed class RelayCoordinator : IDisposable
                 relayId,
                 (await membersTask.ConfigureAwait(false)).Members.ToImmutableArray(),
                 (await invitationsTask.ConfigureAwait(false)).Invitations.ToImmutableArray(),
-                Message: "Relay management is up to date.");
+                Message: null);
         },
         RelayRuntimeStatus.Loading,
         out error);

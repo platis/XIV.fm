@@ -958,7 +958,7 @@ public sealed class SettingsWindow : Window
     {
         DrawSectionHeader(
             "Custom Relays",
-            "Create, join, and manage private invitation-based groups.");
+            "Share your card only with groups you choose.");
 
         if (!this.hasInstallationCredential())
         {
@@ -973,6 +973,9 @@ public sealed class SettingsWindow : Window
         var state = this.relayCoordinator.State;
         var requestBusy = state.Status is RelayRuntimeStatus.Loading or RelayRuntimeStatus.Working;
         var busy = requestBusy || !string.IsNullOrWhiteSpace(state.CreatedInvitationToken);
+        var disabled = !duty.AllowsServerRequests || busy;
+
+        // Only states that need attention get a panel; confirmations stay a single quiet line.
         if (state.Status == RelayRuntimeStatus.SuspendedDuty || !duty.AllowsServerRequests)
         {
             DrawStatusPanel(
@@ -980,40 +983,31 @@ public sealed class SettingsWindow : Window
                 "Relay information remains visible, but XIV.fm makes no Relay requests while you are duty-bound.",
                 Warning);
         }
-        else if (requestBusy)
-        {
-            DrawStatusPanel("Working", state.Message ?? "Updating Custom Relays…", Warning);
-        }
         else if (!string.IsNullOrWhiteSpace(state.Error))
         {
             DrawStatusPanel("Relay action failed", state.Error, Danger);
         }
-        else if (!string.IsNullOrWhiteSpace(state.Message))
+
+        if (!string.IsNullOrWhiteSpace(this.relayMessage))
         {
-            DrawStatusPanel("Custom Relays", state.Message, Success);
+            ImGui.PushTextWrapPos(0f);
+            ImGui.TextColored(Neutral, this.relayMessage);
+            ImGui.PopTextWrapPos();
+            ImGui.Spacing();
         }
 
-        if (!duty.AllowsServerRequests || busy)
-            ImGui.BeginDisabled();
-        if (DrawSecondaryButton("Refresh"))
-            this.RunRelayAction(this.relayCoordinator.TryRefresh);
-        if (!duty.AllowsServerRequests || busy)
-            ImGui.EndDisabled();
-
-        ImGui.Spacing();
-        ImGui.Separator();
-        ImGui.Spacing();
-        ImGui.TextUnformatted("Join with an invitation");
-        ImGui.TextDisabled("Invitation tokens are secret, expiring, and single-use.");
-        const string joinRelayLabel = "Join Relay";
+        ImGui.TextUnformatted("Join a Relay");
+        ImGui.TextDisabled("Paste an invitation someone shared with you.");
+        const string joinRelayLabel = "Join";
         ImGui.SetNextItemWidth(GetInlineInputWidth(joinRelayLabel));
-        ImGui.InputText(
+        ImGui.InputTextWithHint(
             "##XIV.fm.RelayInvitationToken",
+            "Invitation",
             ref this.invitationToken,
             512,
             ImGuiInputTextFlags.Password);
         ImGui.SameLine();
-        if (!duty.AllowsServerRequests || busy)
+        if (disabled)
             ImGui.BeginDisabled();
         if (DrawPrimaryButton(joinRelayLabel))
         {
@@ -1028,19 +1022,47 @@ public sealed class SettingsWindow : Window
             }
         }
 
-        if (!duty.AllowsServerRequests || busy)
+        if (disabled)
             ImGui.EndDisabled();
 
         ImGui.Spacing();
         ImGui.Separator();
         ImGui.Spacing();
-        ImGui.TextUnformatted("Create a Relay");
-        ImGui.TextDisabled("Names are 3–48 characters. You can own up to three active Relays.");
-        const string createRelayLabel = "Create Relay";
-        ImGui.SetNextItemWidth(GetInlineInputWidth(createRelayLabel));
-        ImGui.InputText("##XIV.fm.NewRelayName", ref this.newRelayName, 96);
+        ImGui.TextUnformatted("Your Relays");
         ImGui.SameLine();
-        if (!duty.AllowsServerRequests || busy)
+        if (disabled)
+            ImGui.BeginDisabled();
+        if (ImGui.SmallButton("Refresh"))
+            this.RunRelayAction(this.relayCoordinator.TryRefresh);
+        if (disabled)
+            ImGui.EndDisabled();
+
+        if (requestBusy)
+            ImGui.TextDisabled(state.Message ?? "Updating…");
+        else if (!string.IsNullOrWhiteSpace(state.Message))
+            ImGui.TextColored(Success, state.Message);
+
+        if (state.Relays.IsEmpty)
+        {
+            ImGui.TextDisabled(state.Status == RelayRuntimeStatus.Idle
+                ? "Refresh to load your Relays."
+                : "You aren’t in any Relays yet.");
+        }
+        else
+        {
+            this.DrawRelayTable(state, duty, busy);
+        }
+
+        ImGui.Spacing();
+        ImGui.Separator();
+        ImGui.Spacing();
+        ImGui.TextUnformatted("Create a Relay");
+        ImGui.TextDisabled("3–48 characters. You can own up to three.");
+        const string createRelayLabel = "Create";
+        ImGui.SetNextItemWidth(GetInlineInputWidth(createRelayLabel));
+        ImGui.InputTextWithHint("##XIV.fm.NewRelayName", "Relay name", ref this.newRelayName, 96);
+        ImGui.SameLine();
+        if (disabled)
             ImGui.BeginDisabled();
         if (DrawPrimaryButton(createRelayLabel))
         {
@@ -1055,29 +1077,8 @@ public sealed class SettingsWindow : Window
             }
         }
 
-        if (!duty.AllowsServerRequests || busy)
+        if (disabled)
             ImGui.EndDisabled();
-
-        ImGui.Spacing();
-        ImGui.Separator();
-        ImGui.Spacing();
-        ImGui.TextUnformatted("Your Relays");
-        if (state.Relays.IsEmpty)
-        {
-            ImGui.TextDisabled(state.Status == RelayRuntimeStatus.Idle
-                ? "Refresh to load your joined Relays."
-                : "You haven’t joined any Relays yet.");
-        }
-        else
-        {
-            this.DrawRelayTable(state, duty, busy);
-        }
-
-        if (!string.IsNullOrWhiteSpace(this.relayMessage))
-        {
-            ImGui.Spacing();
-            DrawStatusPanel("Status", this.relayMessage, Neutral);
-        }
     }
 
     private void DrawRelayTable(

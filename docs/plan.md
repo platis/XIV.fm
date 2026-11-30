@@ -177,6 +177,6 @@ This phase is intentionally collaborative with the product owner.
 ## Immediate next steps
 
 1. Validate automatic Custom selection after join (after create: confirmed in game with v0.1.42 on 2026-11-30), the disclosure-table management flow, and playing-only card visibility in game.
-2. Reconfirm the final independent card-size controls and `.FM` server-info-bar states, then close Phase 6.
+2. Reconfirm the final independent card-size controls and `.fm` server-info-bar states (lowercase `.fm`, grey while hidden since v0.1.43), then close Phase 6.
 3. Defer manual multi-account social testing to the private alpha; existing automated and disposable-stack coverage remains the current acceptance basis.
 4. Continue Phase 7 production hardening. The load test has passed; public rollout is not gated on Last.fm approval (owner decision, 2026-11-28) or on an external server-outage monitor, which follows after launch (owner decision, 2026-11-30).

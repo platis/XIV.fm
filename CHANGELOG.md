@@ -4,6 +4,13 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+## [0.1.43] - 2026-11-30
+
+### Changed
+
+- The server-info-bar shortcut reads `.fm`, like Last.fm's mark, and turns grey instead of red while cards are hidden.
+- Relays settings: joining comes first, then your Relays, then creating one. Routine "up to date" notices are gone, and confirmations are a single line instead of a panel.
+
 ## [0.1.42] - 2026-11-30
 
 ### Fixed

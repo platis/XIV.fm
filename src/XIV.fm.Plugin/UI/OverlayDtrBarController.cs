@@ -1,3 +1,4 @@
+using System.Numerics;
 using Dalamud.Game.Gui.Dtr;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Plugin.Services;
@@ -10,8 +11,9 @@ namespace XIV.fm.Plugin.UI;
 internal sealed class OverlayDtrBarController : IDisposable
 {
     private const string EntryTitle = "XIV.fm overlay";
-    private const string ShortcutLabel = ".FM";
-    private const ushort DisabledColor = 17;
+    // Lowercase like Last.fm's own mark; hidden cards use the game's muted grey instead of an alert color.
+    private const string ShortcutLabel = ".fm";
+    private static readonly Vector4 HiddenColor = new(0.6f, 0.6f, 0.6f, 1f);
 
     private readonly IDtrBarEntry entry;
     private readonly Func<bool> isOverlayEnabled;
@@ -40,9 +42,11 @@ internal sealed class OverlayDtrBarController : IDisposable
             ? new SeStringBuilder()
                 .AddText(ShortcutLabel)
                 .Build()
-            : new SeStringBuilder()
-                .AddUiForeground(ShortcutLabel, DisabledColor)
-                .Build();
+            : SeString.Parse(new Lumina.Text.SeStringBuilder()
+                .PushColorRgba(HiddenColor)
+                .Append(ShortcutLabel)
+                .PopColor()
+                .ToArray());
         this.entry.Tooltip = new SeStringBuilder()
             .AddText(enabled
                 ? "XIV.fm listening cards: Visible\nLeft-click to hide cards."
