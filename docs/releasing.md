@@ -2,6 +2,10 @@
 
 XIV.fm uses numeric semantic versions (`MAJOR.MINOR.PATCH`). Git tags use `vMAJOR.MINOR.PATCH`; the generated Dalamud assembly version has a fourth `.0` component.
 
+## Versions
+
+The beta restarted versioning at 0.1.0 on 2026-11-30; the alpha prereleases (0.1.0 to 0.1.48) are recorded in `ALPHA-CHANGELOG.md`. From here, versions only go up: Dalamud never installs a lower version over a higher one. 1.0.0 is the public launch.
+
 ## Development prerelease
 
 The `Release XIV.fm` GitHub Actions workflow is manually dispatched from `main`. It:
