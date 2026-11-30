@@ -3,10 +3,10 @@
     "Author": "platis",
     "Name": "XIV.fm",
     "InternalName": "XIV.fm",
-    "AssemblyVersion": "0.1.48.0",
+    "AssemblyVersion": "0.1.0.0",
     "Punchline": "Share what you are listening to in Final Fantasy XIV.",
     "Description": "XIV.fm displays Last.fm listening presence on cards anchored above player nameplates.",
-    "Changelog": "- Removed the card font from 0.1.47; it did not take effect. Cards use Dalamud's default font again.",
+    "Changelog": "First XIV.fm beta.\n\n- Show what you're playing on Last.fm on a card above your character, with its album cover.\n- Share privately, with players nearby (Public), or only with Relays you create or join (Custom).\n- Overlay settings with a live preview, Alt-click to open tracks, Alt + right-click to hide players, and a .fm shortcut in the server info bar.\n\nAlpha history: https://github.com/platis/XIV.fm/blob/main/ALPHA-CHANGELOG.md",
     "Tags": [
       "lastfm",
       "music",
@@ -15,8 +15,8 @@
     ],
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
-    "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.48/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.48/latest.zip",
+    "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.0/latest.zip",
     "RepoUrl": "https://github.com/platis/XIV.fm"
   }
 ]
