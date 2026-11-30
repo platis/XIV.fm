@@ -2,7 +2,7 @@
 
 XIV.fm is a Dalamud plugin for Final Fantasy XIV that shows what you're listening to on Last.fm on a small card above your character, for the friends and nearby players you choose.
 
-<p align="center"><img src="docs/images/cards.svg" alt="Two XIV.fm listening cards: a regular card and the developer's card with a prismatic frame" width="640"></p>
+<p align="center"><img src="docs/images/cards.svg" alt="Two XIV.fm listening cards" width="640"></p>
 
 <p align="center"><sub>Settings images are drawings of the plugin's windows; covers © their artists and labels.</sub></p>
 
@@ -63,7 +63,6 @@ Invitations work once and expire after seven days. You can share with up to five
 - Cards hide and XIV.fm sends nothing while you're in a duty.
 
 <p align="center"><img src="docs/images/overlay.svg" alt="The Overlay tab with the card preview and the opacity and size sliders" width="460"></p>
-- The developer's card has a prismatic frame; Alt-clicking it opens their Ko-fi page.
 
 ## Commands
 

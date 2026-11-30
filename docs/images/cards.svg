@@ -1,6 +1,6 @@
 <svg width="640" height="250" viewBox="0 0 640 250" fill="none" xmlns="http://www.w3.org/2000/svg">
   <title>Two XIV.fm listening cards</title>
-  <desc>A regular listening card with album artwork, and the developer's card with its prismatic frame, over a dusky scene. Album covers: Felt, The Splendour Of Fear; Madvillain, Madvillainy.</desc>
+  <desc>Two listening cards with album artwork over a dusky scene. Album covers: Felt, The Splendour Of Fear; Madvillain, Madvillainy.</desc>
   <defs>
     <linearGradient id="scene" x1="0" y1="0" x2="640" y2="250" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#1B2433"/>
@@ -39,7 +39,7 @@
     <text x="75.2" y="65.2" fill="#B3B5BA" font-family="Segoe UI, sans-serif" font-size="19.2">Felt</text>
   </g>
 
-  <!-- Developer card with prismatic frame -->
+  <!-- Second card -->
   <g transform="translate(330 136)">
     <rect width="250" height="75.2" rx="5" fill="#2B2B2B" fill-opacity="0.6" filter="url(#card-shadow)"/>
     <rect x="0.8" y="0.8" width="248.4" height="73.6" rx="4.4" stroke="url(#prism)" stroke-width="1.6"/>
