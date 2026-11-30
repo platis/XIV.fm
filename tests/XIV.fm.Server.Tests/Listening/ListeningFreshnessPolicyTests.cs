@@ -33,7 +33,7 @@ public sealed class ListeningFreshnessPolicyTests
             TimeSpan.FromSeconds(15),
             this.policy.GetPollInterval(ListeningObservationStatus.Playing));
         Assert.Equal(
-            TimeSpan.FromSeconds(20),
+            TimeSpan.FromSeconds(60),
             this.policy.GetPollInterval(ListeningObservationStatus.NotPlaying));
     }
 }

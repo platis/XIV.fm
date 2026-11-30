@@ -5,7 +5,7 @@ namespace XIV.fm.Server.Api.Health;
 /// </summary>
 public sealed class ListeningPollingHealth
 {
-    // Polls repeat every 15–20 seconds per active account, so five failing minutes means a real outage.
+    // Polls repeat every 15–60 seconds per active account, so five failing minutes means a real outage.
     public static readonly TimeSpan FailingFor = TimeSpan.FromMinutes(5);
 
     // Failing accounts back off for up to five minutes, so an outage stays visible this long after its last failure.

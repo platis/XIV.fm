@@ -4,8 +4,14 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+### Changed
+
+- Server: allow up to 5 Last.fm requests per second, up from 3.5.
+- Server: check online accounts with nothing playing every 60 seconds instead of 20, and check playing accounts first when the request budget is busy, so track changes show sooner with many players online.
+
 ### Added
 
+- Server: a disposable load test (`scripts/load-test.sh`) with a fake Last.fm.
 - Server: `GET /health/status` reports PostgreSQL, Redis, and Last.fm polling separately for the private status page; Last.fm polling shows as degraded once every poll has failed for five minutes, and stays so while retries keep failing.
 
 ## [0.1.40] - 2026-11-25

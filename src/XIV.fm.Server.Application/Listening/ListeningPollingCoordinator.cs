@@ -74,9 +74,13 @@ public sealed class ListeningPollingCoordinator : IListeningPollingCoordinator
                     this.plans.Remove(expiredAccount);
                 }
 
+                // When the request budget cannot keep up, the most overdue account relative to its own
+                // interval goes first, so playing accounts keep a faster cadence than not-playing ones.
+                // Accounts with no observation yet go first of all.
                 foreach (var due in this.plans.Values
                     .Where(plan => !plan.IsPolling && plan.NextPollAt <= now)
-                    .OrderBy(plan => plan.NextPollAt)
+                    .OrderByDescending(plan => plan.GetPriority(now))
+                    .ThenBy(plan => plan.NextPollAt)
                     .Take(MaximumConcurrentPolls - running.Count)
                     .ToArray())
                 {
@@ -155,7 +159,13 @@ public sealed class ListeningPollingCoordinator : IListeningPollingCoordinator
                 new PollPlan(
                     activation.Account,
                     activation.ActiveUntil,
-                    nextPollAt > now ? nextPollAt : now));
+                    // An overdue time is kept as is so the account's lateness counts toward its priority.
+                    nextPollAt)
+                {
+                    Interval = cached is null
+                        ? TimeSpan.Zero
+                        : this.freshnessPolicy.GetPollInterval(cached.Status),
+                });
         }
     }
 
@@ -202,9 +212,11 @@ public sealed class ListeningPollingCoordinator : IListeningPollingCoordinator
                 .GetAsync(account.AccountId, cancellationToken)
                 .ConfigureAwait(false);
             this.telemetry.RecordCacheRead(contended is not null);
+            if (contended is not null)
+                plan.Interval = this.freshnessPolicy.GetPollInterval(contended.Status);
             plan.NextPollAt = contended is null
                 ? now.Add(InitialBackoff)
-                : contended.ObservedAt.Add(this.freshnessPolicy.GetPollInterval(contended.Status));
+                : contended.ObservedAt.Add(plan.Interval);
             if (plan.NextPollAt <= now)
                 plan.NextPollAt = now.Add(InitialBackoff);
             return;
@@ -221,6 +233,7 @@ public sealed class ListeningPollingCoordinator : IListeningPollingCoordinator
                 this.freshnessPolicy.GetPollInterval(shared.Status));
             if (sharedNextPollAt > now)
             {
+                plan.Interval = this.freshnessPolicy.GetPollInterval(shared.Status);
                 plan.ConsecutiveFailures = 0;
                 plan.NextPollAt = sharedNextPollAt;
                 return;
@@ -235,8 +248,8 @@ public sealed class ListeningPollingCoordinator : IListeningPollingCoordinator
             .ConfigureAwait(false);
         this.telemetry.RecordPollSuccess();
         plan.ConsecutiveFailures = 0;
-        plan.NextPollAt = observation.ObservedAt.Add(AddScheduleJitter(
-            this.freshnessPolicy.GetPollInterval(observation.Status)));
+        plan.Interval = this.freshnessPolicy.GetPollInterval(observation.Status);
+        plan.NextPollAt = observation.ObservedAt.Add(AddScheduleJitter(plan.Interval));
     }
 
     private static TimeSpan AddScheduleJitter(TimeSpan interval)
@@ -272,5 +285,12 @@ public sealed class ListeningPollingCoordinator : IListeningPollingCoordinator
         public int ConsecutiveFailures { get; set; }
 
         public bool IsPolling { get; set; }
+
+        /// <summary>The poll interval for the last observed status, or zero before the first observation.</summary>
+        public TimeSpan Interval { get; set; }
+
+        public double GetPriority(DateTimeOffset now) => this.Interval <= TimeSpan.Zero
+            ? double.MaxValue
+            : (now - this.NextPollAt).Ticks / (double)this.Interval.Ticks;
     }
 }

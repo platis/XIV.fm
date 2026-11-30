@@ -178,7 +178,7 @@ public sealed class RedisStoreTests
         for (var request = 0; request < 11; request++)
             await budget.AcquireAsync(CancellationToken.None);
 
-        // Seven immediate requests, then 3.5 per second.
+        // Five immediate requests, then five per second: the eleventh waits about 1.2 seconds.
         Assert.True(DateTimeOffset.UtcNow - started >= TimeSpan.FromSeconds(0.9));
     }
 

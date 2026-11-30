@@ -67,7 +67,7 @@ _Status: complete; live provider linking, polling, sync, and in-game local-card 
 - [x] Implement short-lived browser/device link sessions with replay protection.
 - [x] Complete Last.fm authorization server-side and record the canonical account.
 - [x] Discard the Last.fm session key after identity proof while the product is read-only.
-- [x] Implement normalized track mapping, one polling stream per active account, cache, single-flight, latency-oriented adaptive 15/20-second scheduling, jitter, backoff, circuit breaking, and a global request budget.
+- [x] Implement normalized track mapping, one polling stream per active account, cache, single-flight, playing-first adaptive 15/60-second scheduling, jitter, backoff, circuit breaking, and a global request budget.
 - [x] Return own cached track with freshness/stale metadata through sync.
 - [x] Drive the local placeholder card from real linked state.
 - [x] Load-test the scheduler and review Last.fm terms/limits before public use.
@@ -150,10 +150,10 @@ This phase is intentionally collaborative with the product owner.
 - [ ] Build a pinned non-root ARM64 image.
 - [ ] Add reviewed Compose/Nginx definitions in the infrastructure repository.
 - [ ] Configure secrets outside Git, HTTPS, alerts, and rollback. Off-site backups and restore tests are out of scope by owner decision (2026-11-28): the service holds no important data, and a lost database means users link again.
-- [x] Load-test 100 guaranteed worst-case active listeners, 200 expected mixed-use linked users, and at least 1,000 concurrent plugin sessions. Done 2026-11-28 (`docs/load-test.md`): sync, failure, outage and restart thresholds passed and the 3.5 requests/second ceiling held.
-- [ ] Decide how to handle track-change latency above about 50 active accounts. At 200 accounts the request budget stretches polls to about 57 s, so the 30-second target is missed (p95 52 s).
+- [x] Load-test 100 guaranteed worst-case active listeners, 200 expected mixed-use linked users, and at least 1,000 concurrent plugin sessions. Done 2026-11-28 and re-run 2026-11-30 (`docs/load-test.md`): every threshold passed and the request ceiling held.
+- [x] Meet the 30-second track-change target at 200 accounts. Owner decision (2026-11-30): budget raised to Last.fm's last published 5 requests/second, not-playing accounts checked every 60 s, playing accounts first under congestion. Load test p95 28.3 s.
 - [ ] Validate that the global Last.fm budget cannot be exceeded under reconnects, retries, or manual actions.
-- [x] ~~Obtain and record Last.fm confirmation for the planned public user/request volume.~~ Dropped by owner decision (2026-11-28): Last.fm will not be contacted before launch. The internal 3.5 requests/second ceiling stays the only limit, so the load test must show it holds.
+- [x] ~~Obtain and record Last.fm confirmation for the planned public user/request volume.~~ Dropped by owner decision (2026-11-28): Last.fm will not be contacted before launch. The internal ceiling (5 requests/second since 2026-11-30) stays the only limit, so the load test must show it holds.
 - [ ] Complete security, privacy, Dalamud policy, dependency, and operational reviews.
 - [ ] Run a private alpha, staged beta, and measured release.
 

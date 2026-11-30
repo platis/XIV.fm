@@ -4,7 +4,9 @@ namespace XIV.fm.Server.Infrastructure.LastFm;
 
 public sealed class LastFmRequestBudget : ILastFmRequestBudget, IDisposable
 {
-    private const int TokenLimit = 7;
+    // Last.fm's last published limit is 5 requests per second per originating IP, averaged over 5 minutes.
+    // Refilling 5 tokens every 1.01 seconds (about 4.95/s) keeps every 5-minute window below that, burst included.
+    private const int TokenLimit = 5;
     private const int QueueLimit = 20;
 
     private readonly SemaphoreSlim tokens = new(TokenLimit, TokenLimit);
@@ -17,8 +19,8 @@ public sealed class LastFmRequestBudget : ILastFmRequestBudget, IDisposable
         this.replenishmentTimer = new Timer(
             _ => this.Replenish(),
             null,
-            TimeSpan.FromSeconds(2),
-            TimeSpan.FromSeconds(2));
+            TimeSpan.FromMilliseconds(1010),
+            TimeSpan.FromMilliseconds(1010));
     }
 
     public async ValueTask AcquireAsync(CancellationToken cancellationToken)

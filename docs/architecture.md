@@ -81,11 +81,12 @@ Only the server polls Last.fm. One normalized linked account has one logical pol
 The implemented initial policy, still requiring live-provider and load-test validation, is:
 
 - Active and playing: target every 15 seconds with schedule jitter.
-- Active with no current track: target every 20 seconds with schedule jitter.
+- Active with no current track: target every 60 seconds with schedule jitter.
+- Congested budget: the account most overdue relative to its own interval polls first, so playing accounts keep a faster cadence than not-playing ones. Accounts with no observation yet poll first of all.
 - Healthy plugin sync: every 5 seconds, keeping the poll-to-local-overlay path below 30 seconds under an uncongested request budget.
 - Offline: no polling after heartbeat expiry.
 - Errors: bounded exponential backoff with full jitter and circuit breaking after repeated failures.
-- Global planning budget: 3.5 requests/second until the actual allowance is confirmed.
+- Global budget: a 4.95 requests/second refill with a burst of 5, keeping every 5-minute window under 5 requests/second, Last.fm's last published limit (5 requests per second per originating IP, averaged over 5 minutes). The current terms give no number.
 
 Cache, lease, and provider failures back off per account without ending the polling loop, and the hosted service restarts the loop if an unexpected error escapes it.
 

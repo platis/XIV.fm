@@ -111,6 +111,59 @@ public sealed class ListeningPollingCoordinatorTests
     }
 
     [Fact]
+    public async Task CongestedPlannerPollsNewThenPlayingAccountsBeforeNotPlayingOnes()
+    {
+        var lastFm = new BlockingRecentTracksClient(null);
+        var store = new InMemoryListeningStateStore();
+        var options = ListeningPollingOptions.Default;
+        var coordinator = new ListeningPollingCoordinator(
+            lastFm,
+            store,
+            new InMemoryListeningPollLeaseStore(),
+            TimeProvider.System,
+            options,
+            new ListeningFreshnessPolicy(options));
+        var now = DateTimeOffset.UtcNow;
+
+        // Not-playing accounts are due earlier in absolute time (30 s overdue against 15 s), but less overdue
+        // relative to their own interval, so all eight poll slots go to the new and playing accounts.
+        for (var index = 0; index < 8; index++)
+        {
+            await AddCachedAsync($"Playing{index}", ListeningObservationStatus.Playing, now.AddSeconds(-30));
+            await AddCachedAsync($"Idle{index}", ListeningObservationStatus.NotPlaying, now.AddSeconds(-90));
+        }
+
+        coordinator.NotifyActive(
+            new LinkedLastFmAccount(new AccountId(Guid.NewGuid()), new LastFmAccountIdentity("NewListener")),
+            now.AddMinutes(1));
+        using var cancellation = new CancellationTokenSource();
+        var run = coordinator.RunAsync(cancellation.Token);
+        await WaitUntilAsync(() => Volatile.Read(ref lastFm.BlockedCount) >= 8);
+        await Task.Delay(200);
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+        Assert.Equal(8, lastFm.Names.Count);
+        Assert.Contains("NewListener", lastFm.Names);
+        Assert.DoesNotContain(lastFm.Names, name => name.StartsWith("Idle", StringComparison.Ordinal));
+
+        async Task AddCachedAsync(string name, ListeningObservationStatus status, DateTimeOffset observedAt)
+        {
+            var account = new LinkedLastFmAccount(new AccountId(Guid.NewGuid()), new LastFmAccountIdentity(name));
+            await store.SetAsync(
+                account.AccountId,
+                new ListeningObservation(
+                    status,
+                    observedAt,
+                    status == ListeningObservationStatus.Playing
+                        ? new NormalizedTrack("Track", "Artist", null, null, null, null)
+                        : null),
+                CancellationToken.None);
+            coordinator.NotifyActive(account, now.AddMinutes(1));
+        }
+    }
+
+    [Fact]
     public async Task SharedLeaseAndCachePreventDuplicateReplicaPolls()
     {
         var lastFm = new CountingRecentTracksClient();

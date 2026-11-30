@@ -51,7 +51,9 @@ public sealed class RedisLastFmRequestBudget : ILastFmRequestBudget
                 var result = await database.ScriptEvaluateAsync(
                     BudgetScript,
                     ["xivfm:lastfm:global-request-budget"],
-                    [7, 0.0035],
+                    // Last.fm's last published limit is 5 requests per second averaged over 5 minutes. A burst of 5
+                    // on top of a 4.95/s refill keeps every 5-minute window at or below about 4.97/s.
+                    [5, 0.00495],
                     CommandFlags.None).WaitAsync(cancellationToken).ConfigureAwait(false);
                 var values = (RedisResult[])result!;
                 if ((long)values[0] == 1)

@@ -11,7 +11,7 @@ public sealed record ListeningPollingOptions(
 {
     public static ListeningPollingOptions Default { get; } = new(
         TimeSpan.FromSeconds(15),
-        TimeSpan.FromSeconds(20),
+        TimeSpan.FromSeconds(60),
         TimeSpan.FromSeconds(60),
         TimeSpan.FromSeconds(180),
         TimeSpan.FromMinutes(5),

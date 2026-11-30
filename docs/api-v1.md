@@ -29,7 +29,7 @@ Initial installation credentials are created only after Last.fm account proof:
 
 Callback state and link credentials are independently hashed when the session is created; the provider token is first received at the callback and is atomically stored only as a hash. Installation credentials remain hashed at rest. A callback is invalid after expiry or its first claim, so replay does not repeat provider exchange or credential issuance. Status lookup deliberately returns the same `404 account_link_not_found` response for an unknown session and a wrong link credential.
 
-Account-link routes are the only unauthenticated non-health operations. They have per-IP route limits and no-store responses. Callback token exchange uses a bounded ten-second Last.fm call and the shared initial 3.5-request/second Last.fm budget; session start and status polling perform no provider call. Durable replicas coordinate that budget through Redis. They do not provision a credential without provider proof.
+Account-link routes are the only unauthenticated non-health operations. They have per-IP route limits and no-store responses. Callback token exchange uses a bounded ten-second Last.fm call and the shared 5-request/second Last.fm budget; session start and status polling perform no provider call. Durable replicas coordinate that budget through Redis. They do not provision a credential without provider proof.
 
 ## Custom Relays
 
@@ -139,7 +139,7 @@ The sync itself is the heartbeat. A client does not need a separate recurring he
 }
 ```
 
-`nextSyncAfterSeconds` is server guidance and must be clamped by the plugin's safe timing policy. The server currently requests a five-second cadence for every healthy participating client so a newly cached listening observation reaches the local overlay promptly even when the preceding state was not-playing, unavailable, or stale. Last.fm polling remains separate, globally budgeted background work. Together with the server's 15-second playing and 20-second not-playing poll targets plus bounded schedule jitter, this is designed to surface listening changes within 30 seconds under healthy provider/network conditions and an uncongested request budget. The guidance is not permission to bypass local backoff or the duty gate.
+`nextSyncAfterSeconds` is server guidance and must be clamped by the plugin's safe timing policy. The server currently requests a five-second cadence for every healthy participating client so a newly cached listening observation reaches the local overlay promptly even when the preceding state was not-playing, unavailable, or stale. Last.fm polling remains separate, globally budgeted background work. Together with the server's 15-second playing poll target plus bounded schedule jitter, this is designed to surface track changes within 30 seconds under healthy provider/network conditions and an uncongested request budget. Not-playing accounts are polled every 60 seconds, so a listener who starts playing may take up to about a minute to appear. The guidance is not permission to bypass local backoff or the duty gate.
 
 Listening status is one of:
 
