@@ -55,7 +55,7 @@ public sealed class LastFmRecentTracksClientTests
               "image": [
                 { "#text": "https://lastfm.freetls.fastly.net/i/u/34s/small.jpg", "size": "small" },
                 { "#text": "http://lastfm.freetls.fastly.net/i/u/174s/insecure.jpg", "size": "large" },
-                { "#text": "https://lastfm.freetls.fastly.net/i/u/300x300/extra-large.jpg", "size": "extralarge" }
+                { "#text": "https://lastfm-img.freetls.fastly.net/i/u/300x300/extra-large.jpg", "size": "extralarge" }
               ],
               "@attr": { "nowplaying": "true" }
             }] } }
@@ -68,7 +68,7 @@ public sealed class LastFmRecentTracksClientTests
             CancellationToken.None);
 
         Assert.Equal(
-            new Uri("https://lastfm.freetls.fastly.net/i/u/300x300/extra-large.jpg"),
+            new Uri("https://lastfm-img.freetls.fastly.net/i/u/300x300/extra-large.jpg"),
             observation.Track?.AlbumArtUrl);
     }
 

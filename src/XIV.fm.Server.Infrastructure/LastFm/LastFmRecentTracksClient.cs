@@ -8,7 +8,8 @@ namespace XIV.fm.Server.Infrastructure.LastFm;
 
 public sealed class LastFmRecentTracksClient : ILastFmRecentTracksClient
 {
-    private const string LastFmImageHost = "lastfm.freetls.fastly.net";
+    // Last.fm's image servers; the API currently returns lastfm-img.freetls.fastly.net.
+    private static readonly string[] LastFmImageHosts = ["lastfm-img.freetls.fastly.net", "lastfm.freetls.fastly.net"];
 
     private readonly HttpClient httpClient;
     private readonly LastFmAuthorizationOptions options;
@@ -163,7 +164,7 @@ public sealed class LastFmRecentTracksClient : ILastFmRecentTracksClient
 
     // Game clients download artwork directly, so only Last.fm's own image server may reach them.
     private static bool IsLastFmImageHost(Uri uri) =>
-        string.Equals(uri.IdnHost, LastFmImageHost, StringComparison.OrdinalIgnoreCase) &&
+        LastFmImageHosts.Contains(uri.IdnHost, StringComparer.OrdinalIgnoreCase) &&
         uri.IsDefaultPort &&
         uri.UserInfo.Length == 0;
 

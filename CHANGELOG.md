@@ -4,6 +4,12 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+## [0.1.42] - 2026-11-30
+
+### Fixed
+
+- Album covers load again. v0.1.41 accepted only one of Last.fm's image servers, and Last.fm sends covers from the other (`lastfm-img.freetls.fastly.net`).
+
 ## [0.1.41] - 2026-11-30
 
 ### Changed

@@ -117,7 +117,7 @@ The sync itself is the heartbeat. A client does not need a separate recurring he
       "title": "Example Track",
       "artist": "Example Artist",
       "album": "Example Album",
-      "albumArtUrl": "https://lastfm.freetls.fastly.net/example.jpg",
+      "albumArtUrl": "https://lastfm-img.freetls.fastly.net/i/u/300x300/example.jpg",
       "trackUrl": "https://www.last.fm/music/example",
       "startedAt": null
     }

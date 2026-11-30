@@ -8,6 +8,7 @@ public sealed class ArtworkUriPolicyTests
     [InlineData("https://lastfm.freetls.fastly.net/cover.jpg", true)]
     [InlineData("https://lastfm.freetls.fastly.net:443/cover.webp?size=large", true)]
     [InlineData("http://lastfm.freetls.fastly.net/cover.jpg", false)]
+    [InlineData("https://lastfm-img.freetls.fastly.net/i/u/300x300/cover.jpg", true)]
     [InlineData("https://cdn.example.com/cover.jpg", false)]
     [InlineData("https://lastfm.freetls.fastly.net.example.com/cover.jpg", false)]
     [InlineData("https://localhost/cover.jpg", false)]

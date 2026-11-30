@@ -3,12 +3,13 @@ using System.Net;
 namespace XIV.fm.Plugin.Core.Overlay;
 
 /// <summary>
-/// Allows artwork only from Last.fm's image server over HTTPS, so cards never make the game client contact
+/// Allows artwork only from Last.fm's image servers over HTTPS, so cards never make the game client contact
 /// any other host. Provider-specific permission remains a separate server-side requirement.
 /// </summary>
 public static class ArtworkUriPolicy
 {
-    public const string LastFmImageHost = "lastfm.freetls.fastly.net";
+    // Last.fm's image servers; the API currently returns lastfm-img.freetls.fastly.net.
+    private static readonly string[] LastFmImageHosts = ["lastfm-img.freetls.fastly.net", "lastfm.freetls.fastly.net"];
 
     public static bool IsAllowed(Uri? uri)
     {
@@ -34,6 +35,6 @@ public static class ArtworkUriPolicy
         }
 
         return !IPAddress.TryParse(host, out _) &&
-            string.Equals(host, LastFmImageHost, StringComparison.OrdinalIgnoreCase);
+            LastFmImageHosts.Contains(host, StringComparer.OrdinalIgnoreCase);
     }
 }

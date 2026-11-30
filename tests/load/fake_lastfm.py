@@ -42,7 +42,7 @@ def track_for(user: str, now: float) -> dict | None:
         "artist": {"#text": f"Load Artist {number}"},
         "album": {"#text": "Load Album"},
         "url": f"https://www.last.fm/music/load/{number}/{changed}",
-        "image": [{"size": "extralarge", "#text": f"https://lastfm.freetls.fastly.net/i/u/300x300/{number}.png"}],
+        "image": [{"size": "extralarge", "#text": f"https://lastfm-img.freetls.fastly.net/i/u/300x300/{number}.png"}],
         "@attr": {"nowplaying": "true"},
     }
 
