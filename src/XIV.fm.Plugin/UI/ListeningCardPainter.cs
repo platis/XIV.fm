@@ -44,6 +44,7 @@ public sealed class ListeningCardPainter
 
     public static Vector2 Measure(OverlayCard card, bool hasArtwork, float scale)
     {
+        using var font = CardFont.Push();
         var leadingContentWidth = hasArtwork ? ArtworkSize + TextGap : 0f;
         var titleWidth = MeasureTextWidth(card.Title, TitleFontSize * scale) + (TitleBoldOffsetX * scale);
         var artistWidth = MeasureTextWidth(GetArtistText(card), ArtistFontSize * scale);
@@ -69,6 +70,7 @@ public sealed class ListeningCardPainter
         bool isHovered,
         bool clipToWindow)
     {
+        using var font = CardFont.Push();
         var leadingContentWidth = artwork is not null ? ArtworkSize + TextGap : 0f;
         var artist = GetArtistText(card);
         var cardMaximum = cardMinimum + cardSize;

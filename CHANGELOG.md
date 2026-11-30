@@ -4,6 +4,10 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+### Fixed
+
+- Cards show simplified and traditional Chinese, Korean, accented Latin (ā, ő …), Greek and Cyrillic titles instead of boxes. The extra characters come from fonts that ship with Windows; Japanese keeps working as before.
+
 ## [0.1.46] - 2026-11-30
 
 ### Fixed
