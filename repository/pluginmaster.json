@@ -3,10 +3,10 @@
     "Author": "platis",
     "Name": "XIV.fm",
     "InternalName": "XIV.fm",
-    "AssemblyVersion": "0.1.45.0",
+    "AssemblyVersion": "0.1.46.0",
     "Punchline": "Share what you are listening to in Final Fantasy XIV.",
     "Description": "XIV.fm displays Last.fm listening presence on cards anchored above player nameplates.",
-    "Changelog": "- The developer's card is gold; hold Alt and click it to open their Ko-fi page.\n- Relay members can see who is in the Relay and who owns it.\n- Overlay: a separate switch for other players' cards; each card's opacity, size and distance settings show only while that card is shown, each with its own reset.\n- Smaller Owner and Member labels.",
+    "Changelog": "- Fixed: the My card switch in Overlay settings can be turned off again.\n- Overlay: the preview's My card / Other players choice picks which settings show, one card at a time.\n- The developer's card has a slowly shifting prismatic frame.",
     "Tags": [
       "lastfm",
       "music",
@@ -15,8 +15,8 @@
     ],
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
-    "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.45/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.45/latest.zip",
+    "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.46/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.46/latest.zip",
     "RepoUrl": "https://github.com/platis/XIV.fm"
   }
 ]
