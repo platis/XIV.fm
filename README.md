@@ -166,6 +166,8 @@ dotnet build src/XIV.fm.Plugin/XIV.fm.Plugin.csproj --no-restore -c Release
 
 ## Privacy and secrets
 
+What XIV.fm stores and who sees it: [`PRIVACY.md`](PRIVACY.md).
+
 Never place the Last.fm API secret in the plugin, configuration, manifests, logs, or repository. Social publication will be explicit and will support only:
 
 - **Private** — visible only to the local user.

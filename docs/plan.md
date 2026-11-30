@@ -154,7 +154,12 @@ This phase is intentionally collaborative with the product owner.
 - [x] Meet the 30-second track-change target at 200 accounts. Owner decision (2026-11-30): budget raised to Last.fm's last published 5 requests/second, not-playing accounts checked every 60 s, playing accounts first under congestion. Load test p95 28.3 s.
 - [ ] Validate that the global Last.fm budget cannot be exceeded under reconnects, retries, or manual actions.
 - [x] ~~Obtain and record Last.fm confirmation for the planned public user/request volume.~~ Dropped by owner decision (2026-11-28): Last.fm will not be contacted before launch. The internal ceiling (5 requests/second since 2026-11-30) stays the only limit, so the load test must show it holds.
-- [ ] Complete security, privacy, Dalamud policy, dependency, and operational reviews.
+- [ ] Complete security, privacy, Dalamud policy, dependency, and operational reviews. First pass done 2026-11-30:
+  - Fixed: .NET runtime 10.0.9 → 10.0.15 with matching EF Core/Npgsql patches; artwork limited to `lastfm.freetls.fastly.net`; user-facing [`PRIVACY.md`](../PRIVACY.md).
+  - Open: the server trusts the character name and location the plugin reports, so anyone with a linked account can place their card over another player. Needs character binding (one account per character, or verified ownership via Lodestone code or XIVAuth) before public rollout.
+  - Open: Redis `allkeys-lru` can evict the Last.fm budget key under memory pressure; an incident page (revoked key, leaked credential, database loss, rollback); pin GitHub Actions to commit SHAs.
+  - Accepted: link-session takeover by a victim approving an attacker's link (confirmation code declined 2026-11-25).
+  - Fine: secret handling, per-account authorization, rate limits, input bounds, no secrets in public history, no known vulnerable packages, Dalamud restrictions.
 - [ ] Run a private alpha, staged beta, and measured release.
 
 **Exit:** production SLOs, privacy, capacity, incident response, and rollback are verified.
