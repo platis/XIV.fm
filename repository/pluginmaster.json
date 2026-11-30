@@ -3,10 +3,10 @@
     "Author": "platis",
     "Name": "XIV.fm",
     "InternalName": "XIV.fm",
-    "AssemblyVersion": "0.1.40.0",
+    "AssemblyVersion": "0.1.41.0",
     "Punchline": "Share what you are listening to in Final Fantasy XIV.",
     "Description": "XIV.fm displays Last.fm listening presence on cards anchored above player nameplates.",
-    "Changelog": "- Improve frame rate in crowded places by matching cards to players more efficiently.\n- Load covers only for players near enough to show.",
+    "Changelog": "- Album covers now load only from Last.fm's image server.\n- Built with .NET SDK 10.0.404.\n- Server: .NET 10.0.15 security update, faster track changes with many players online, and Last.fm requests kept under the shared limit.\n- Privacy notice: https://github.com/platis/XIV.fm/blob/main/PRIVACY.md",
     "Tags": [
       "lastfm",
       "music",
@@ -15,8 +15,8 @@
     ],
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
-    "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.40/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.40/latest.zip",
+    "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.41/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.41/latest.zip",
     "RepoUrl": "https://github.com/platis/XIV.fm"
   }
 ]
