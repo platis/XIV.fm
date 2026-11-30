@@ -5,6 +5,7 @@ XIV.fm is a Dalamud plugin for Final Fantasy XIV that shows what you're listenin
 <p align="center"><img src="docs/images/in-game.webp" alt="An XIV.fm listening card above a character in Final Fantasy XIV, showing take me by the hand by Oklou" width="520"></p>
 
 It's in **beta**. Builds are prereleases from this repository, not the official Dalamud plugin list.
+Thanks to shadowks, fob, aerakov, Link and hellphoria for helping test the Alpha.
 
 ## Install
 
