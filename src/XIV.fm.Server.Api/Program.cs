@@ -31,6 +31,7 @@ using XIV.fm.Server.Infrastructure.Persistence;
 using XIV.fm.Server.Infrastructure.Presence;
 using XIV.fm.Server.Infrastructure.Relays;
 using XIV.fm.Server.Infrastructure.Retention;
+using XIV.fm.Server.Infrastructure.Stats;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);
@@ -112,6 +113,7 @@ else
     builder.Services.AddSingleton<IRelayStore, PostgresRelayStore>();
     builder.Services.AddSingleton<ILastFmRequestBudget, RedisLastFmRequestBudget>();
     builder.Services.AddSingleton<IAccountDeletionStore, PostgresAccountDeletionStore>();
+    builder.Services.AddSingleton<ServerStatsReader>();
     builder.Services.AddSingleton<IRetentionStore, PostgresRetentionStore>();
     builder.Services.AddSingleton(services => RetentionPolicy.Default.Covering(
         services.GetRequiredService<RelayOptions>().CreationRollingWindow));
@@ -290,6 +292,7 @@ app.MapInstallationEndpoints();
 app.MapAccountEndpoints();
 app.MapAccountLinkEndpoints();
 app.MapRelayEndpoints();
+app.MapStatsEndpoints();
 
 await app.RunAsync();
 
