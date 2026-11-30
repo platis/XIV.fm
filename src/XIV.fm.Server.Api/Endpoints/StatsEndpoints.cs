@@ -45,8 +45,9 @@ public static class StatsEndpoints
     private static async ValueTask<ServerStats?> ReadAsync(HttpContext context, CancellationToken cancellationToken)
     {
         var reader = context.RequestServices.GetService<ServerStatsReader>();
-        // Unix socket connections have no IP addresses; every TCP connection, including Caddy's, has both.
-        var overUnixSocket = context.Connection.LocalIpAddress is null && context.Connection.RemoteIpAddress is null;
+        // Unix socket connections have no local IP address; every TCP connection, including Caddy's, has one.
+        // (Forwarded headers can fill in the remote address, but never the local one.)
+        var overUnixSocket = context.Connection.LocalIpAddress is null;
         if (!overUnixSocket || reader is null)
         {
             await ApiErrorWriter.WriteAsync(

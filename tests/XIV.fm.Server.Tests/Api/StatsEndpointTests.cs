@@ -19,7 +19,6 @@ public sealed class StatsEndpointTests
             request.Request.Method = HttpMethods.Get;
             request.Request.Path = path;
             request.Connection.LocalIpAddress = IPAddress.Parse("172.18.0.5");
-            request.Connection.RemoteIpAddress = IPAddress.Parse("172.18.0.4");
         });
 
         Assert.Equal(StatusCodes.Status404NotFound, context.Response.StatusCode);
