@@ -4,6 +4,8 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+## [0.1.46] - 2026-11-30
+
 ### Fixed
 
 - Overlay: the "My card" switch could not be turned off, because it shared its ID with the preview's "My card" option.
