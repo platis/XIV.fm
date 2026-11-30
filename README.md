@@ -2,7 +2,9 @@
 
 XIV.fm is a Dalamud plugin for Final Fantasy XIV that shows what you're listening to on Last.fm on a small card above your character, for the friends and nearby players you choose.
 
-<p align="center"><img src="docs/images/cards.svg" alt="Two XIV.fm listening cards above the game scene: a regular card and the developer's card with a prismatic frame" width="640"></p>
+<p align="center"><img src="docs/images/cards.svg" alt="Two XIV.fm listening cards: a regular card and the developer's card with a prismatic frame" width="640"></p>
+
+<p align="center"><sub>Settings images are drawings of the plugin's windows; covers © their artists and labels.</sub></p>
 
 It's in **beta**. Builds are prereleases from this repository, not the official Dalamud plugin list.
 
@@ -21,6 +23,8 @@ Updates arrive through the plugin installer like any other plugin.
 
 ## Get started
 
+<p align="center"><img src="docs/images/welcome.svg" alt="The XIV.fm welcome window with the Link Last.fm button" width="480"></p>
+
 1. The first time, XIV.fm opens a short welcome. Choose **Link Last.fm**.
 2. Your browser opens Last.fm. Approve XIV.fm there, then return to the game. If the browser didn't open, use **Open Last.fm authorization** or **Copy connection link** in the Account tab.
 3. Play music with your usual Last.fm scrobbler. While a track is playing, your card appears above your character.
@@ -29,15 +33,19 @@ XIV.fm never asks for your Last.fm password and can't post to your Last.fm accou
 
 ## Who sees your card
 
-Choose in the **Privacy** tab:
+Choose in the **Privacy** tab. Sharing works both ways: you see the cards of the players you share with.
 
-- **Private:** only you see your card.
-- **Public:** other XIV.fm players in the same zone see it when they're near you.
-- **Custom:** only members of the Relays you pick see it.
+<p align="center"><img src="docs/images/privacy.svg" alt="The Privacy tab with Private, Public and Custom Relays choices" width="460"></p>
+
+- **Private:** only you see your card, and you don't see anyone else's.
+- **Public:** you and other XIV.fm players on Public in the same zone see each other's cards when you're near.
+- **Custom:** you and the members of the Relays you pick see each other's cards.
 
 ### Relays
 
 A Relay is a private group, such as your static, FC or friends. In the **Relays** tab:
+
+<p align="center"><img src="docs/images/relays.svg" alt="The Relays tab with a Relay opened, showing its members and the Owner label" width="460"></p>
 
 - **Join a Relay:** paste an invitation someone shared with you.
 - **Your Relays:** open a Relay with its arrow to see its members and owner, or to leave it. Owners also rename it, create and revoke invitations, remove members, and delete it.
@@ -53,6 +61,8 @@ Invitations work once and expire after seven days. You can share with up to five
 - The **`.fm`** entry in the server info bar shows or hides all cards (yellow: shown, grey: hidden). Right-click it for settings.
 - The **Overlay** tab has a live preview. Pick **My card** or **Other players** to adjust that card's visibility, background opacity, size and, for other players, distance.
 - Cards hide and XIV.fm sends nothing while you're in a duty.
+
+<p align="center"><img src="docs/images/overlay.svg" alt="The Overlay tab with the card preview and the opacity and size sliders" width="460"></p>
 - The developer's card has a prismatic frame; Alt-clicking it opens their Ko-fi page.
 
 ## Commands

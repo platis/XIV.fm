@@ -1,0 +1,49 @@
+<svg width="520" height="470" viewBox="0 0 520 470" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>XIV.fm: XIV.fm</title>
+  <rect x="0.5" y="0.5" width="519" height="469" rx="6" fill="#1B1B1B" fill-opacity="1" stroke="#3A3A3A" stroke-opacity="1" stroke-width="1"/>
+  <path d="M0.5 6.5 A6 6 0 0 1 6.5 0.5 H513.5 A6 6 0 0 1 519.5 6.5 V28 H0.5 Z" fill="#262626"/>
+  <text x="12" y="19" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="start">XIV.fm</text>
+  <text x="506" y="19" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="15" font-weight="400" text-anchor="end">×</text>
+  <rect x="12" y="36" width="75.19999999999999" height="24" rx="4" fill="#2A2A2A" fill-opacity="1"/>
+  <text x="49.599999999999994" y="53" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="middle">Account</text>
+  <rect x="91.19999999999999" y="36" width="75.19999999999999" height="24" rx="4" fill="#2A2A2A" fill-opacity="1"/>
+  <text x="128.79999999999998" y="53" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="middle">Overlay</text>
+  <rect x="170.39999999999998" y="36" width="75.19999999999999" height="24" rx="4" fill="#3D3A33" fill-opacity="1"/>
+  <rect x="170.39999999999998" y="57" width="75.19999999999999" height="3" rx="1.5" fill="#DEBA73" fill-opacity="1"/>
+  <text x="207.99999999999997" y="53" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="middle">Privacy</text>
+  <rect x="249.59999999999997" y="36" width="67.6" height="24" rx="4" fill="#2A2A2A" fill-opacity="1"/>
+  <text x="283.4" y="53" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="middle">Relays</text>
+  <path d="M12 61.5 H508" stroke="#3A3A3A"/>
+  <text x="16" y="88" fill="#DEBA73" font-family="Segoe UI, sans-serif" font-size="17" font-weight="600" text-anchor="start">Who can see your listening card?</text>
+  <text x="16" y="109" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="start">You see other players’ cards only through the audience you share with.</text>
+  <rect x="16" y="124" width="488" height="56" rx="5" fill="#2B2B2B" fill-opacity="0.82" stroke="#6B6B70" stroke-opacity="0.5" stroke-width="1"/>
+  <circle cx="34" cy="144" r="7" fill="#333436"/>
+  <text x="50" y="149" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" text-anchor="start">Private</text>
+  <text x="50" y="168" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="12" font-weight="400" text-anchor="start">Only you see your card. You don’t see other players’ cards.</text>
+  <rect x="16" y="188" width="488" height="56" rx="5" fill="#2B2B2B" fill-opacity="0.82" stroke="#6B6B70" stroke-opacity="0.5" stroke-width="1"/>
+  <circle cx="34" cy="208" r="7" fill="#333436"/>
+  <text x="50" y="213" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" text-anchor="start">Public</text>
+  <text x="50" y="232" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="12" font-weight="400" text-anchor="start">Anyone using XIV.fm as Public in your location can see your card, and you</text>
+  <text x="483.70000000000005" y="232" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="12" font-weight="400" text-anchor="start">…</text>
+  <rect x="16" y="252" width="488" height="56" rx="5" fill="#2B2B2B" fill-opacity="0.82" stroke="#DEBA73" stroke-opacity="0.9" stroke-width="1.5"/>
+  <circle cx="34" cy="272" r="7" fill="#333436"/>
+  <circle cx="34" cy="272" r="3.5" fill="#DEBA73"/>
+  <text x="50" y="277" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" text-anchor="start">Custom Relays</text>
+  <text x="50" y="296" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="12" font-weight="400" text-anchor="start">Only members of your 2 selected Relays in your location can see your</text>
+  <text x="454.20000000000005" y="296" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="12" font-weight="400" text-anchor="start">…</text>
+  <path d="M16 324.5 H504" stroke="#3A3A3A"/>
+  <text x="16" y="348" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" text-anchor="start">Relay audience</text>
+  <text x="16" y="366" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="12" font-weight="400" text-anchor="start">Choose up to five Relays. At least one must stay selected.</text>
+  <rect x="16" y="378" width="16" height="16" rx="3" fill="#333436" fill-opacity="1"/>
+  <path d="M19.5 386.5 L22.8 389.8 L28.5 382.5" stroke="#DEBA73" stroke-width="2" fill="none"/>
+  <text x="40" y="391" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="400" text-anchor="start">Static Raid Night</text>
+  <rect x="179.2" y="377" width="48.5" height="18" rx="4" fill="#DEBA73" fill-opacity="0.12" stroke="#DEBA73" stroke-opacity="0.78" stroke-width="1"/>
+  <text x="203.45" y="390" fill="#DEBA73" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Owner</text>
+  <rect x="16" y="404" width="16" height="16" rx="3" fill="#333436" fill-opacity="1"/>
+  <path d="M19.5 412.5 L22.8 415.8 L28.5 408.5" stroke="#DEBA73" stroke-width="2" fill="none"/>
+  <text x="40" y="417" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="400" text-anchor="start">Coffee FC</text>
+  <rect x="118.39999999999999" y="403" width="55.400000000000006" height="18" rx="4" fill="#B8BDC7" fill-opacity="0.12" stroke="#B8BDC7" stroke-opacity="0.78" stroke-width="1"/>
+  <text x="146.1" y="416" fill="#B8BDC7" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Member</text>
+  <path d="M16 436.5 H504" stroke="#3A3A3A"/>
+  <text x="16" y="458" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" text-anchor="start">Hidden players</text>
+</svg>

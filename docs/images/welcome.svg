@@ -1,0 +1,20 @@
+<svg width="560" height="400" viewBox="0 0 560 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>XIV.fm: Welcome to XIV.fm</title>
+  <rect x="0.5" y="0.5" width="559" height="399" rx="6" fill="#1B1B1B" fill-opacity="1" stroke="#3A3A3A" stroke-opacity="1" stroke-width="1"/>
+  <path d="M0.5 6.5 A6 6 0 0 1 6.5 0.5 H553.5 A6 6 0 0 1 559.5 6.5 V28 H0.5 Z" fill="#262626"/>
+  <text x="12" y="19" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="start">Welcome to XIV.fm</text>
+  <text x="546" y="19" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="15" font-weight="400" text-anchor="end">×</text>
+  <text x="280" y="82" fill="#DEBA73" font-family="Segoe UI, sans-serif" font-size="30" font-weight="700" text-anchor="middle">XIV.fm</text>
+  <text x="280" y="106" fill="#8F9196" font-family="Segoe UI, sans-serif" font-size="14" font-weight="400" text-anchor="middle">Your soundtrack, above your nameplate.</text>
+  <text x="280" y="158" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="19" font-weight="600" text-anchor="middle">Bring your music into Eorzea.</text>
+  <text x="280" y="190" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="400" text-anchor="middle">XIV.fm shows the song you’re listening to above your character.</text>
+  <text x="280" y="210" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="14" font-weight="400" text-anchor="middle">You can also discover what nearby listeners are playing.</text>
+  <rect x="60" y="236" width="440" height="40" rx="5" fill="#2B2B2B" fill-opacity="0.82" stroke="#6B6B70" stroke-opacity="0.5" stroke-width="1"/>
+  <text x="280" y="261" fill="#B8BDC7" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="middle">Your listening card starts private. You can change who sees it anytime.</text>
+  <rect x="60" y="298" width="440" height="26" rx="5" fill="#DEBA73" fill-opacity="1"/>
+  <text x="280.0" y="315.5" fill="#1C1A14" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Link Last.fm</text>
+  <rect x="60" y="334" width="218" height="26" rx="5" fill="#3A3A3A" fill-opacity="1"/>
+  <text x="169.0" y="351.5" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="middle">View on GitHub</text>
+  <rect x="282" y="334" width="218" height="26" rx="5" fill="#3A3A3A" fill-opacity="1"/>
+  <text x="391.0" y="351.5" fill="#E8E6E1" font-family="Segoe UI, sans-serif" font-size="13" font-weight="400" text-anchor="middle">Maybe later</text>
+</svg>

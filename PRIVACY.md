@@ -27,9 +27,9 @@ The plugin keeps your settings, your device's sign-in key, your Last.fm username
 
 ## Who sees what
 
-- **Private:** nobody else sees your card.
-- **Public:** XIV.fm players in the same zone, when they're near you.
-- **Custom:** only members of the Relays you pick.
+- **Private:** nobody else sees your card, and you don't see other players' cards.
+- **Public:** XIV.fm players on Public in the same zone, when they're near you. You see theirs too.
+- **Custom:** only members of the Relays you pick, and you see theirs.
 - **Relay members** see each other's Last.fm usernames and who owns the Relay.
 
 Anyone can hide a player's card with Alt + right-click.
