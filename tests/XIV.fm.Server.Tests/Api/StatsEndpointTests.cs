@@ -1,4 +1,6 @@
 using System.Net;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.TestHost;
 
 namespace XIV.fm.Server.Tests.Api;
 
@@ -8,13 +10,18 @@ public sealed class StatsEndpointTests
     [Theory]
     [InlineData("/internal/stats")]
     [InlineData("/internal/stats.json")]
-    public async Task StatsAreNotReachableOverTheNetworkListener(string path)
+    public async Task StatsAreNotReachableOverTcp(string path)
     {
         await using var factory = new ServerApiFactory();
-        using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(path);
+        var context = await factory.Server.SendAsync(request =>
+        {
+            request.Request.Method = HttpMethods.Get;
+            request.Request.Path = path;
+            request.Connection.LocalIpAddress = IPAddress.Parse("172.18.0.5");
+            request.Connection.RemoteIpAddress = IPAddress.Parse("172.18.0.4");
+        });
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(StatusCodes.Status404NotFound, context.Response.StatusCode);
     }
 }

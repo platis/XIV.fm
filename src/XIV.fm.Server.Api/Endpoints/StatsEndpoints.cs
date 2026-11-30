@@ -1,7 +1,5 @@
 using System.Globalization;
-using System.Net.Sockets;
 using System.Text;
-using Microsoft.AspNetCore.Connections.Features;
 using XIV.fm.Server.Api.Http;
 using XIV.fm.Server.Infrastructure.Stats;
 
@@ -47,8 +45,9 @@ public static class StatsEndpoints
     private static async ValueTask<ServerStats?> ReadAsync(HttpContext context, CancellationToken cancellationToken)
     {
         var reader = context.RequestServices.GetService<ServerStatsReader>();
-        var endPoint = context.Features.Get<IConnectionEndPointFeature>()?.LocalEndPoint;
-        if (endPoint is not UnixDomainSocketEndPoint || reader is null)
+        // Unix socket connections have no IP addresses; every TCP connection, including Caddy's, has both.
+        var overUnixSocket = context.Connection.LocalIpAddress is null && context.Connection.RemoteIpAddress is null;
+        if (!overUnixSocket || reader is null)
         {
             await ApiErrorWriter.WriteAsync(
                 context,
