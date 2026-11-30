@@ -65,6 +65,7 @@ Existing installations configured with the former placeholder, Funnel address, o
 ## Documentation
 
 - [`docs/product.md`](docs/product.md) — product scope and terminology.
+- [`docs/xivauth.md`](docs/xivauth.md) — planned XIVAuth character verification.
 - [`docs/api-v1.md`](docs/api-v1.md) — frozen v1 sync behavior and wire contract.
 - [`docs/architecture.md`](docs/architecture.md) — target plugin/server architecture.
 - [`docs/plan.md`](docs/plan.md) — phased delivery plan and acceptance criteria.
