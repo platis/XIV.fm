@@ -62,6 +62,25 @@ internal static class SettingsTheme
         }
     }
 
+    /// <summary>
+    /// A button-shaped label: same look as an outlined button, no hover or click response.
+    /// </summary>
+    public static void DrawLabelBadge(string label, Vector4 color)
+    {
+        var fill = WithAlpha(color, 0.12f);
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, ImGuiHelpers.GlobalScale);
+        ImGui.PushStyleColor(ImGuiCol.Border, WithAlpha(color, 0.78f));
+        try
+        {
+            DrawButton(label, default, color, fill, fill, fill);
+        }
+        finally
+        {
+            ImGui.PopStyleColor();
+            ImGui.PopStyleVar();
+        }
+    }
+
     public static bool DrawSecondaryButton(string label)
     {
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 5f * ImGuiHelpers.GlobalScale);

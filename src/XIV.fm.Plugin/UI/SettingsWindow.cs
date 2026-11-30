@@ -1103,7 +1103,19 @@ public sealed class SettingsWindow : Window
                 ImGui.TableNextRow();
                 ImGui.TableSetColumnIndex(0);
                 var expanded = this.expandedRelayId == relay.RelayId;
-                if (ImGui.ArrowButton("##Details", expanded ? ImGuiDir.Down : ImGuiDir.Right))
+                // The open row's arrow is gold so it's clear which Relay the details below belong to.
+                if (expanded)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.Button, Accent);
+                    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, Accent);
+                    ImGui.PushStyleColor(ImGuiCol.ButtonActive, Accent);
+                    ImGui.PushStyleColor(ImGuiCol.Text, new Vector4(0.12f, 0.12f, 0.12f, 1f));
+                }
+
+                var toggled = ImGui.ArrowButton("##Details", expanded ? ImGuiDir.Down : ImGuiDir.Right);
+                if (expanded)
+                    ImGui.PopStyleColor(4);
+                if (toggled)
                 {
                     if (expanded)
                     {
@@ -1179,16 +1191,16 @@ public sealed class SettingsWindow : Window
         try
         {
             ImGui.Spacing();
-            DrawStatusPanel(
-                relay.Name,
-                relay.IsOwner
-                    ? "You own this Relay and can manage its name, invitations, members, and deletion."
-                    : "You are a member of this Relay and can receive its selected listening presence.",
-                relay.IsOwner ? Accent : Neutral);
-            DrawKeyValue("Access", relay.IsOwner ? "Owner" : "Member");
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextUnformatted(relay.Name);
+            ImGui.SameLine();
+            DrawLabelBadge(relay.IsOwner ? "Owner" : "Member", relay.IsOwner ? Accent : Neutral);
             DrawKeyValue("Members", relay.MemberCount.ToString(CultureInfo.InvariantCulture));
-            DrawKeyValue("Created", FormatTimestamp(relay.CreatedAt));
-            DrawKeyValue("Last updated", FormatTimestamp(relay.UpdatedAt));
+            if (relay.IsOwner)
+            {
+                DrawKeyValue("Created", FormatTimestamp(relay.CreatedAt));
+                DrawKeyValue("Last updated", FormatTimestamp(relay.UpdatedAt));
+            }
 
             if (relay.IsOwner)
             {

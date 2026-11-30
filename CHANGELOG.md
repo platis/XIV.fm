@@ -4,6 +4,13 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+## [0.1.44] - 2026-11-30
+
+### Changed
+
+- Relay table: the open Relay's arrow is gold, and its details show the name with an Owner or Member label instead of a descriptive sentence.
+- Relay details for members no longer show when the Relay was created or last updated; owners still see both.
+
 ## [0.1.43] - 2026-11-30
 
 ### Changed
