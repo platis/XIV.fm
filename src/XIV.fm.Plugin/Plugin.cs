@@ -130,6 +130,7 @@ public sealed class Plugin : IDalamudPlugin
             nearbyArtwork,
             () => this.configuration.ShowPlaceholderCards && this.CurrentDutyPolicy.AllowsOverlay,
             () => this.configuration.ShowOwnListeningCard,
+            () => this.configuration.ShowOtherListeningCards,
             () => this.configuration.NormalizedRemoteCardDistanceYalms,
             () => CardAppearance.ToOpacity(this.configuration.NormalizedOwnCardOpacityPercent),
             () => CardAppearance.ToOpacity(this.configuration.NormalizedOtherCardOpacityPercent),
@@ -655,6 +656,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         var cards = this.configuration.ShowPlaceholderCards ? "on" : "off";
         var ownCard = this.configuration.ShowOwnListeningCard ? "on" : "off";
+        var otherCards = this.configuration.ShowOtherListeningCards ? "on" : "off";
         var mocks = this.configuration.DeveloperMockRemoteCards ? "on" : "off";
         var snapshot = this.stateStore.Current;
         var diagnostics = this.cardRenderer.Diagnostics;
@@ -671,7 +673,7 @@ public sealed class Plugin : IDalamudPlugin
             ? $"{height:F2} yalms"
             : "unavailable";
         this.chatGui.Print(
-            $"Cards: {cards}; own card: {ownCard}; Last.fm: {linkDetail}; visibility: {this.configuration.Visibility.ToString().ToLowerInvariant()}; opacity own/others: {this.configuration.NormalizedOwnCardOpacityPercent}%/{this.configuration.NormalizedOtherCardOpacityPercent}%; card size own/others: {this.configuration.NormalizedOwnCardSizePercent}%/{this.configuration.NormalizedOtherCardSizePercent}%; remote mocks: {mocks}; range: {this.configuration.NormalizedRemoteCardDistanceYalms} yalms; duty: {duty}; participation: {participation}; sync: {syncDetail}; snapshot: {snapshot.Cards.Length}; anchor height: {anchorHeight}; render requested/matched/in-range/projected/drawn: {diagnostics.RequestedCards}/{diagnostics.MatchedPlayers}/{diagnostics.InRangePlayers}/{diagnostics.ProjectedAnchors}/{diagnostics.RenderedCards}; {location}.",
+            $"Cards: {cards}; own card: {ownCard}; other cards: {otherCards}; Last.fm: {linkDetail}; visibility: {this.configuration.Visibility.ToString().ToLowerInvariant()}; opacity own/others: {this.configuration.NormalizedOwnCardOpacityPercent}%/{this.configuration.NormalizedOtherCardOpacityPercent}%; card size own/others: {this.configuration.NormalizedOwnCardSizePercent}%/{this.configuration.NormalizedOtherCardSizePercent}%; remote mocks: {mocks}; range: {this.configuration.NormalizedRemoteCardDistanceYalms} yalms; duty: {duty}; participation: {participation}; sync: {syncDetail}; snapshot: {snapshot.Cards.Length}; anchor height: {anchorHeight}; render requested/matched/in-range/projected/drawn: {diagnostics.RequestedCards}/{diagnostics.MatchedPlayers}/{diagnostics.InRangePlayers}/{diagnostics.ProjectedAnchors}/{diagnostics.RenderedCards}; {location}.",
             "XIV.fm");
     }
 }

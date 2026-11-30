@@ -41,6 +41,23 @@ public sealed class PostgresRelayStoreTests
     }
 
     [Fact]
+    public async Task MembersCanListMembersAndOutsidersCannot()
+    {
+        var (owner, relay) = await this.CreateRelayAsync();
+        var join = (await this.PrepareJoinsAsync(owner, relay.RelayId, 1))[0];
+        Assert.True((await this.JoinAsync(join, RelayOptions.Default)).IsSuccess);
+        var outsider = await this.stores.CreateAccountAsync();
+
+        var memberView = await this.relays.ListMembersAsync(join.Account, relay.RelayId, CancellationToken.None);
+        var outsiderView = await this.relays.ListMembersAsync(outsider, relay.RelayId, CancellationToken.None);
+
+        Assert.True(memberView.IsSuccess);
+        Assert.Equal(2, memberView.Value!.Count);
+        Assert.Contains(memberView.Value, member => member.AccountId == owner);
+        Assert.Equal(RelayStoreFailure.NotFound, outsiderView.Failure);
+    }
+
+    [Fact]
     public async Task SimultaneousJoinsCannotExceedTheMemberLimit()
     {
         var (owner, relay) = await this.CreateRelayAsync();

@@ -68,6 +68,8 @@ internal static class SettingsTheme
     public static void DrawLabelBadge(string label, Vector4 color)
     {
         var fill = WithAlpha(color, 0.12f);
+        // Tighter than a real button so it reads as a tag next to text.
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(6f, 1f) * ImGuiHelpers.GlobalScale);
         ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, ImGuiHelpers.GlobalScale);
         ImGui.PushStyleColor(ImGuiCol.Border, WithAlpha(color, 0.78f));
         try
@@ -77,7 +79,7 @@ internal static class SettingsTheme
         finally
         {
             ImGui.PopStyleColor();
-            ImGui.PopStyleVar();
+            ImGui.PopStyleVar(2);
         }
     }
 

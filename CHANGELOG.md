@@ -4,6 +4,19 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+## [0.1.45] - 2026-11-30
+
+### Added
+
+- Relay members can see who is in the Relay and who owns it.
+- Overlay: a separate switch for other players' cards.
+
+### Changed
+
+- Overlay settings are grouped by card: opacity and size for your card appear only while your card is shown, and opacity, size and distance for other players' cards only while theirs are shown. Each slider has its own reset.
+- The Owner and Member labels are smaller, and the owner is labelled in member lists.
+- Server: any member may list a Relay's members; only the owner can remove them.
+
 ## [0.1.44] - 2026-11-30
 
 ### Changed

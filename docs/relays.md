@@ -46,13 +46,13 @@ The owner is a resource owner, not a general role. Ownership is required so rena
 Owner operations:
 
 - Rename and delete the Relay.
-- List members.
 - Create and revoke invitations.
 - Kick a member.
 - Initiate ownership transfer when that feature is implemented.
 
 Member operations:
 
+- List members and see who owns the Relay (since v0.1.45; outsiders get not-found).
 - Read authorized Relay presence.
 - Select the Relay as a publication audience.
 - Leave, unless they are the current owner.

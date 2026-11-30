@@ -150,9 +150,12 @@ public sealed class PostgresRelayStore : IRelayStore
     public async ValueTask<RelayStoreResult<IReadOnlyList<StoredRelayMember>>> ListMembersAsync(AccountId accountId, Guid relayId, CancellationToken cancellationToken)
     {
         await using var context = await this.contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-        var authorization = await GetOwnerRelayAsync(context, accountId, relayId, false, cancellationToken).ConfigureAwait(false);
-        if (authorization.Relay is null)
-            return RelayStoreResult<IReadOnlyList<StoredRelayMember>>.Failed(authorization.Failure);
+        // Every member, not only the owner, may see who is in the Relay; outsiders learn nothing.
+        var isMember = await context.RelayMemberships.AnyAsync(
+            member => member.RelayId == relayId && member.AccountId == accountId.Value && member.Relay.DeletedAt == null,
+            cancellationToken).ConfigureAwait(false);
+        if (!isMember)
+            return NotFound<IReadOnlyList<StoredRelayMember>>();
         IReadOnlyList<StoredRelayMember> members = await context.RelayMemberships.AsNoTracking()
             .Where(member => member.RelayId == relayId)
             .OrderBy(member => member.JoinedAt)

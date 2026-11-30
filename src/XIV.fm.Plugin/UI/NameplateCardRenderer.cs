@@ -35,6 +35,7 @@ public sealed class NameplateCardRenderer
     private RemoteCardLookup lookup = RemoteCardLookup.Empty;
     private readonly Func<bool> isEnabled;
     private readonly Func<bool> showOwnCard;
+    private readonly Func<bool> showOtherCards;
     private readonly Func<int> remoteDistanceYalms;
     private readonly Func<float> ownCardOpacity;
     private readonly Func<float> otherCardOpacity;
@@ -55,6 +56,7 @@ public sealed class NameplateCardRenderer
         NearbyArtworkTracker nearbyArtwork,
         Func<bool> isEnabled,
         Func<bool> showOwnCard,
+        Func<bool> showOtherCards,
         Func<int> remoteDistanceYalms,
         Func<float> ownCardOpacity,
         Func<float> otherCardOpacity,
@@ -72,6 +74,7 @@ public sealed class NameplateCardRenderer
         this.nearbyArtwork = nearbyArtwork;
         this.isEnabled = isEnabled;
         this.showOwnCard = showOwnCard;
+        this.showOtherCards = showOtherCards;
         this.remoteDistanceYalms = remoteDistanceYalms;
         this.ownCardOpacity = ownCardOpacity;
         this.otherCardOpacity = otherCardOpacity;
@@ -112,7 +115,10 @@ public sealed class NameplateCardRenderer
         this.remoteCardWindows.Clear();
         ImGuiWindowPtr? localCardWindow = null;
 
-        this.FindNearbyCards(localPlayer, snapshot, maximumRemoteDistanceYalms, now, out matchedPlayers);
+        if (OverlayVisibility.ShouldRenderCard(false, this.showOwnCard(), this.showOtherCards()))
+            this.FindNearbyCards(localPlayer, snapshot, maximumRemoteDistanceYalms, now, out matchedPlayers);
+        else
+            this.nearbyCards.Clear();
         inRangePlayers = this.nearbyCards.Count;
         foreach (var (index, target, distanceYalms) in this.nearbyCards)
         {
@@ -132,7 +138,7 @@ public sealed class NameplateCardRenderer
 
         // The local card is drawn last so it stays above every remote card.
         var localCard = snapshot.Cards.FirstOrDefault(static card => card.IsLocal);
-        if (localCard is not null && OverlayVisibility.ShouldRenderCard(true, this.showOwnCard()))
+        if (localCard is not null && OverlayVisibility.ShouldRenderCard(true, this.showOwnCard(), this.showOtherCards()))
         {
             matchedPlayers++;
             inRangePlayers++;

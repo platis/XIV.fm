@@ -24,7 +24,7 @@ XIV.fm shows what you're listening to on Last.fm above your character, to other 
 
 - **Private:** nobody. Only you see your own card.
 - **Public:** XIV.fm players in the same zone. Their game shows your card when they're near you.
-- **Custom:** only members of the Relays you pick.
+- **Custom:** only members of the Relays you pick. Everyone in a Relay can see the Last.fm usernames of its members.
 
 Anyone can hide a player's card with a right-click.
 

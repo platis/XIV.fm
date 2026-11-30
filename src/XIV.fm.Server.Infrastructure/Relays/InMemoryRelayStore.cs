@@ -172,10 +172,13 @@ public sealed class InMemoryRelayStore : IRelayStore
         cancellationToken.ThrowIfCancellationRequested();
         lock (this.gate)
         {
-            var authorization = GetOwnerRelay(accountId, relayId, out var relay);
-            if (authorization is not null)
-                return Failed<IReadOnlyList<StoredRelayMember>>(authorization.Value);
-            IReadOnlyList<StoredRelayMember> members = relay!.Members
+            if (!this.relays.TryGetValue(relayId, out var relay) || relay.DeletedAt is not null ||
+                relay.Members.All(member => member.AccountId != accountId))
+            {
+                return Failed<IReadOnlyList<StoredRelayMember>>(RelayStoreFailure.NotFound);
+            }
+
+            IReadOnlyList<StoredRelayMember> members = relay.Members
                 .OrderBy(member => member.JoinedAt)
                 .Select(member => new StoredRelayMember(
                     member.MembershipId,

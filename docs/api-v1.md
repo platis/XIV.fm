@@ -33,7 +33,7 @@ Account-link routes are the only unauthenticated non-health operations. They hav
 
 ## Custom Relays
 
-All Relay operations require an authenticated installation associated with a linked account. The v1 resource surface supports Relay create/list/read/rename/delete, owner-only member and invitation management, member leave, and secret-bearing invitation preview/accept. The complete routes and schemas are frozen additively in the OpenAPI document.
+All Relay operations require an authenticated installation associated with a linked account. The v1 resource surface supports Relay create/list/read/rename/delete, member listing for every member, owner-only member removal and invitation management, member leave, and secret-bearing invitation preview/accept. The complete routes and schemas are frozen additively in the OpenAPI document.
 
 Relay creation uses a client UUID idempotency key. Names are normalized, trimmed, bounded to 3–48 Unicode scalar values, and reject control characters. Durable account quotas cover active ownership, one-minute bursts, and a retained rolling 30-day creation window, so deletion cannot reset quota history.
 

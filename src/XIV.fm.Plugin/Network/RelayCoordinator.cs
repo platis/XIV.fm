@@ -193,8 +193,9 @@ public sealed class RelayCoordinator : IDisposable
             out error);
     }
 
-    public bool TryLoadManagement(Guid relayId, out string? error) => this.TryStart(
-        "Loading Relay management…",
+    /// <summary>Loads the member list, plus invitations when the account owns the Relay.</summary>
+    public bool TryLoadManagement(Guid relayId, bool includeInvitations, out string? error) => this.TryStart(
+        includeInvitations ? "Loading Relay management…" : "Loading members…",
         async (context, cancellationToken) =>
         {
             var membersTask = this.apiClient.ListRelayMembersAsync(
@@ -203,18 +204,22 @@ public sealed class RelayCoordinator : IDisposable
                 this.pluginVersion,
                 relayId,
                 cancellationToken);
-            var invitationsTask = this.apiClient.ListRelayInvitationsAsync(
-                context.ServerBaseUri,
-                context.Credential,
-                this.pluginVersion,
-                relayId,
-                cancellationToken);
-            await Task.WhenAll(membersTask, invitationsTask).ConfigureAwait(false);
+            var invitations = ImmutableArray<RelayInvitationResponse>.Empty;
+            if (includeInvitations)
+            {
+                invitations = (await this.apiClient.ListRelayInvitationsAsync(
+                    context.ServerBaseUri,
+                    context.Credential,
+                    this.pluginVersion,
+                    relayId,
+                    cancellationToken).ConfigureAwait(false)).Invitations.ToImmutableArray();
+            }
+
             return new RelayOperationCompletion(
                 this.State.Relays,
                 relayId,
                 (await membersTask.ConfigureAwait(false)).Members.ToImmutableArray(),
-                (await invitationsTask.ConfigureAwait(false)).Invitations.ToImmutableArray(),
+                invitations,
                 Message: null);
         },
         RelayRuntimeStatus.Loading,

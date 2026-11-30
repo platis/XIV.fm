@@ -27,6 +27,8 @@ public sealed class PluginConfiguration : IPluginConfiguration
 
     public bool ShowOwnListeningCard { get; set; } = true;
 
+    public bool ShowOtherListeningCards { get; set; } = true;
+
     public bool DeveloperMockRemoteCards { get; set; }
 
     public string ServerBaseUrl { get; set; } = DefaultPublicServerBaseUrl;

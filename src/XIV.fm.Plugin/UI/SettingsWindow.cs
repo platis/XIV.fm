@@ -593,7 +593,7 @@ public sealed class SettingsWindow : Window
     {
         DrawSectionHeader(
             "Listening cards",
-            "Choose when cards appear and how close another listener must be before their card is shown.");
+            "Each kind of card has its own settings; they appear only while that kind is shown.");
 
         var changed = false;
         var cards = this.configuration.ShowPlaceholderCards;
@@ -603,84 +603,128 @@ public sealed class SettingsWindow : Window
             changed = true;
         }
 
-        ImGui.SameLine();
-        ImGui.TextDisabled(cards ? "Visible" : "Hidden");
-
+        ImGui.TextDisabled("Hiding cards doesn’t change your privacy setting.");
         if (!cards)
-            ImGui.BeginDisabled();
-        ImGui.SameLine();
-        var ownCard = this.configuration.ShowOwnListeningCard;
-        if (ImGui.Checkbox("Show my card", ref ownCard))
         {
-            this.configuration.ShowOwnListeningCard = ownCard;
-            changed = true;
+            if (changed)
+                this.saveConfiguration();
+            return;
         }
 
-        if (!cards)
-            ImGui.EndDisabled();
-
-        ImGui.TextDisabled(cards && !ownCard
-            ? "Nearby listening cards remain visible while your own card is hidden."
-            : "Card visibility does not change your privacy setting.");
+        ImGui.Spacing();
+        this.DrawCardPreview();
 
         ImGui.Spacing();
         ImGui.Separator();
         ImGui.Spacing();
 
-        if (!cards)
-            ImGui.BeginDisabled();
+        var ownCard = this.configuration.ShowOwnListeningCard;
+        if (ImGui.Checkbox("My card", ref ownCard))
+        {
+            this.configuration.ShowOwnListeningCard = ownCard;
+            changed = true;
+        }
 
-        this.DrawCardPreview();
-
-        ImGui.TextUnformatted("Card background opacity");
-        ImGui.TextDisabled("Adjust the card surface without fading its text or artwork.");
-        ImGui.Spacing();
-
-        ImGui.TextUnformatted("My card");
-        var ownOpacity = this.configuration.NormalizedOwnCardOpacityPercent;
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.SliderInt(
+        if (ownCard)
+        {
+            ImGui.Indent();
+            var ownOpacity = this.configuration.NormalizedOwnCardOpacityPercent;
+            changed |= DrawPercentSlider(
+                "Background opacity",
                 "##XIV.fm.OwnCardOpacity",
                 ref ownOpacity,
                 CardAppearance.MinimumOpacityPercent,
                 CardAppearance.MaximumOpacityPercent,
-                "%d%%"))
-        {
-            this.configuration.CardOpacityPercent = CardAppearance.NormalizeOpacityPercent(ownOpacity);
-            this.previewOtherPlayer = false;
+                CardAppearance.DefaultOpacityPercent,
+                out var ownOpacityEdited);
+            if (ownOpacityEdited)
+            {
+                this.configuration.CardOpacityPercent = CardAppearance.NormalizeOpacityPercent(ownOpacity);
+                this.previewOtherPlayer = false;
+            }
+
+            var ownSize = this.configuration.NormalizedOwnCardSizePercent;
+            changed |= DrawPercentSlider(
+                "Size",
+                "##XIV.fm.OwnCardSize",
+                ref ownSize,
+                CardAppearance.MinimumSizePercent,
+                CardAppearance.MaximumSizePercent,
+                CardAppearance.DefaultSizePercent,
+                out var ownSizeEdited);
+            if (ownSizeEdited)
+            {
+                this.configuration.OwnCardSizePercent = CardAppearance.NormalizeSizePercent(ownSize);
+                this.previewOtherPlayer = false;
+            }
+
+            ImGui.Unindent();
         }
 
-        changed |= ImGui.IsItemDeactivatedAfterEdit();
+        ImGui.Spacing();
+        var otherCards = this.configuration.ShowOtherListeningCards;
+        if (ImGui.Checkbox("Other players’ cards", ref otherCards))
+        {
+            this.configuration.ShowOtherListeningCards = otherCards;
+            changed = true;
+        }
 
-        ImGui.TextUnformatted("Other players’ cards");
-        var otherOpacity = this.configuration.NormalizedOtherCardOpacityPercent;
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.SliderInt(
+        if (otherCards)
+        {
+            ImGui.Indent();
+            var otherOpacity = this.configuration.NormalizedOtherCardOpacityPercent;
+            changed |= DrawPercentSlider(
+                "Background opacity",
                 "##XIV.fm.OtherCardOpacity",
                 ref otherOpacity,
                 CardAppearance.MinimumOpacityPercent,
                 CardAppearance.MaximumOpacityPercent,
-                "%d%%"))
-        {
-            this.configuration.OtherCardOpacityPercent = CardAppearance.NormalizeOpacityPercent(otherOpacity);
-            this.previewOtherPlayer = true;
-        }
-
-        changed |= ImGui.IsItemDeactivatedAfterEdit();
-
-        if (ownOpacity != CardAppearance.DefaultOpacityPercent ||
-            otherOpacity != CardAppearance.DefaultOpacityPercent)
-        {
-            if (DrawSecondaryButton("Reset opacity to 60%"))
+                CardAppearance.DefaultOpacityPercent,
+                out var otherOpacityEdited);
+            if (otherOpacityEdited)
             {
-                this.configuration.CardOpacityPercent = CardAppearance.DefaultOpacityPercent;
-                this.configuration.OtherCardOpacityPercent = CardAppearance.DefaultOpacityPercent;
+                this.configuration.OtherCardOpacityPercent = CardAppearance.NormalizeOpacityPercent(otherOpacity);
+                this.previewOtherPlayer = true;
+            }
+
+            var otherSize = this.configuration.NormalizedOtherCardSizePercent;
+            changed |= DrawPercentSlider(
+                "Size",
+                "##XIV.fm.OtherCardSize",
+                ref otherSize,
+                CardAppearance.MinimumSizePercent,
+                CardAppearance.MaximumSizePercent,
+                CardAppearance.DefaultSizePercent,
+                out var otherSizeEdited);
+            if (otherSizeEdited)
+            {
+                this.configuration.OtherCardSizePercent = CardAppearance.NormalizeSizePercent(otherSize);
+                this.previewOtherPlayer = true;
+            }
+
+            ImGui.TextUnformatted("Show cards within");
+            var range = this.configuration.NormalizedRemoteCardDistanceYalms;
+            ImGui.SetNextItemWidth(-1f);
+            if (ImGui.SliderInt(
+                    "##XIV.fm.RemoteCardDistance",
+                    ref range,
+                    OverlayVisibility.MinimumRemoteDistanceYalms,
+                    OverlayVisibility.MaximumRemoteDistanceYalms,
+                    "%d yalms"))
+            {
+                this.configuration.RemoteCardDistanceYalms = OverlayVisibility.NormalizeRemoteDistance(range);
+            }
+
+            changed |= ImGui.IsItemDeactivatedAfterEdit();
+            if (range != OverlayVisibility.DefaultRemoteDistanceYalms &&
+                ImGui.SmallButton("Reset to 8 yalms"))
+            {
+                this.configuration.RemoteCardDistanceYalms = OverlayVisibility.DefaultRemoteDistanceYalms;
                 changed = true;
             }
-        }
-        else
-        {
-            ImGui.TextDisabled("60% · default");
+
+            ImGui.TextDisabled("Hold Alt and click a card to open its track; Alt and right-click hides that player.");
+            ImGui.Unindent();
         }
 
         ImGui.Spacing();
@@ -694,107 +738,41 @@ public sealed class SettingsWindow : Window
             changed = true;
         }
 
+        ImGui.SameLine();
         ImGui.TextDisabled("Keeps text readable over bright scenes.");
-
-        ImGui.Spacing();
-        ImGui.Separator();
-        ImGui.Spacing();
-
-        ImGui.TextUnformatted("Card size");
-        ImGui.TextDisabled("Scale your card and other players’ cards independently.");
-        ImGui.Spacing();
-
-        ImGui.TextUnformatted("My card");
-        var ownCardSize = this.configuration.NormalizedOwnCardSizePercent;
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.SliderInt(
-                "##XIV.fm.OwnCardSize",
-                ref ownCardSize,
-                CardAppearance.MinimumSizePercent,
-                CardAppearance.MaximumSizePercent,
-                "%d%%"))
-        {
-            this.configuration.OwnCardSizePercent = CardAppearance.NormalizeSizePercent(ownCardSize);
-            this.previewOtherPlayer = false;
-        }
-
-        changed |= ImGui.IsItemDeactivatedAfterEdit();
-
-        ImGui.TextUnformatted("Other players’ cards");
-        ImGui.TextDisabled("Cards shrink smoothly as players approach the distance limit.");
-        var otherCardSize = this.configuration.NormalizedOtherCardSizePercent;
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.SliderInt(
-                "##XIV.fm.OtherCardSize",
-                ref otherCardSize,
-                CardAppearance.MinimumSizePercent,
-                CardAppearance.MaximumSizePercent,
-                "%d%%"))
-        {
-            this.configuration.OtherCardSizePercent = CardAppearance.NormalizeSizePercent(otherCardSize);
-            this.previewOtherPlayer = true;
-        }
-
-        changed |= ImGui.IsItemDeactivatedAfterEdit();
-
-        if (ownCardSize != CardAppearance.DefaultSizePercent ||
-            otherCardSize != CardAppearance.DefaultSizePercent)
-        {
-            if (DrawSecondaryButton("Reset sizes to 100%"))
-            {
-                this.configuration.OwnCardSizePercent = CardAppearance.DefaultSizePercent;
-                this.configuration.OtherCardSizePercent = CardAppearance.DefaultSizePercent;
-                changed = true;
-            }
-        }
-        else
-        {
-            ImGui.TextDisabled("100% · default");
-        }
-
-        ImGui.Spacing();
-        ImGui.Separator();
-        ImGui.Spacing();
-
-        ImGui.TextUnformatted("Nearby listener distance");
-        ImGui.TextDisabled("Only cards belonging to other players are filtered by distance.");
-        ImGui.Spacing();
-
-        var range = this.configuration.NormalizedRemoteCardDistanceYalms;
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.SliderInt(
-                "##XIV.fm.RemoteCardDistance",
-                ref range,
-                OverlayVisibility.MinimumRemoteDistanceYalms,
-                OverlayVisibility.MaximumRemoteDistanceYalms,
-                "%d yalms"))
-        {
-            this.configuration.RemoteCardDistanceYalms = OverlayVisibility.NormalizeRemoteDistance(range);
-        }
-
-        changed |= ImGui.IsItemDeactivatedAfterEdit();
-
-        if (range != OverlayVisibility.DefaultRemoteDistanceYalms)
-        {
-            if (DrawSecondaryButton("Reset to 8 yalms"))
-            {
-                this.configuration.RemoteCardDistanceYalms = OverlayVisibility.DefaultRemoteDistanceYalms;
-                changed = true;
-            }
-        }
-        else
-        {
-            ImGui.TextDisabled("8 yalms · recommended");
-        }
-
-        ImGui.Spacing();
-        ImGui.TextDisabled("Hold Alt and click a card to open its track. Hold Alt and right-click to hide that player’s card.");
-
-        if (!cards)
-            ImGui.EndDisabled();
 
         if (changed)
             this.saveConfiguration();
+    }
+
+    /// <summary>
+    /// A labelled percentage slider with a small reset button when it differs from the default.
+    /// </summary>
+    /// <returns>Whether the change should be saved now (edit finished or reset).</returns>
+    private static bool DrawPercentSlider(
+        string label,
+        string id,
+        ref int value,
+        int minimum,
+        int maximum,
+        int defaultValue,
+        out bool edited)
+    {
+        ImGui.TextUnformatted(label);
+        if (value != defaultValue)
+        {
+            ImGui.SameLine();
+            if (ImGui.SmallButton($"Reset to {defaultValue}%{id}"))
+            {
+                value = defaultValue;
+                edited = true;
+                return true;
+            }
+        }
+
+        ImGui.SetNextItemWidth(-1f);
+        edited = ImGui.SliderInt(id, ref value, minimum, maximum, "%d%%");
+        return ImGui.IsItemDeactivatedAfterEdit();
     }
 
     private void DrawCardPreview()
@@ -1128,11 +1106,12 @@ public sealed class SettingsWindow : Window
                         this.confirmingLeaveRelayId = null;
                         this.confirmingDeleteRelayId = null;
                         this.confirmingKickMembershipId = null;
-                        if (relay.IsOwner && state.ManagedRelayId != relay.RelayId)
+                        if (state.ManagedRelayId != relay.RelayId)
+                            this.pendingManagementRelayId = relay.RelayId;
+                        if (relay.IsOwner)
                         {
                             this.renameRelayId = relay.RelayId;
                             this.renameRelayName = relay.Name;
-                            this.pendingManagementRelayId = relay.RelayId;
                         }
                     }
                 }
@@ -1163,15 +1142,14 @@ public sealed class SettingsWindow : Window
             return;
         }
 
-        if (expandedRelay.IsOwner &&
-            state.ManagedRelayId != expandedRelay.RelayId &&
+        if (state.ManagedRelayId != expandedRelay.RelayId &&
             this.pendingManagementRelayId == expandedRelay.RelayId &&
             duty.AllowsServerRequests &&
             !busy)
         {
             this.pendingManagementRelayId = null;
             this.RunRelayAction((out string? error) =>
-                this.relayCoordinator.TryLoadManagement(expandedRelay.RelayId, out error));
+                this.relayCoordinator.TryLoadManagement(expandedRelay.RelayId, expandedRelay.IsOwner, out error));
         }
         else if (state.ManagedRelayId == expandedRelay.RelayId)
         {
@@ -1191,7 +1169,6 @@ public sealed class SettingsWindow : Window
         try
         {
             ImGui.Spacing();
-            ImGui.AlignTextToFramePadding();
             ImGui.TextUnformatted(relay.Name);
             ImGui.SameLine();
             DrawLabelBadge(relay.IsOwner ? "Owner" : "Member", relay.IsOwner ? Accent : Neutral);
@@ -1223,6 +1200,7 @@ public sealed class SettingsWindow : Window
             }
             else
             {
+                DrawRelayMemberList(relay, state);
                 this.DrawRelayMemberActions(relay, duty, busy);
             }
         }
@@ -1230,6 +1208,41 @@ public sealed class SettingsWindow : Window
         {
             ImGui.PopID();
         }
+    }
+
+    // Members see who is in the Relay and who owns it; only owners get the management table.
+    private static void DrawRelayMemberList(RelayResponse relay, RelayRuntimeState state)
+    {
+        ImGui.Spacing();
+        ImGui.TextUnformatted("Members");
+        if (state.ManagedRelayId != relay.RelayId)
+        {
+            ImGui.TextDisabled("Loading members…");
+            return;
+        }
+
+        if (!ImGui.BeginTable(
+                "RelayMemberList",
+                1,
+                ImGuiTableFlags.BordersOuter | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.RowBg))
+        {
+            return;
+        }
+
+        // Owner first, then members in the order they joined.
+        foreach (var member in state.Members.OrderByDescending(member => member.IsOwner))
+        {
+            ImGui.TableNextRow();
+            ImGui.TableSetColumnIndex(0);
+            ImGui.TextUnformatted(member.LastFmAccountName);
+            if (member.IsOwner)
+            {
+                ImGui.SameLine();
+                DrawLabelBadge("Owner", Accent);
+            }
+        }
+
+        ImGui.EndTable();
     }
 
     private void DrawRelayMemberActions(
@@ -1399,7 +1412,7 @@ public sealed class SettingsWindow : Window
                 if (member.IsOwner)
                 {
                     ImGui.SameLine();
-                    ImGui.TextColored(Accent, "Owner");
+                    DrawLabelBadge("Owner", Accent);
                 }
 
                 ImGui.TableSetColumnIndex(1);

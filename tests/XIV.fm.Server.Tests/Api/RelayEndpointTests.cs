@@ -80,7 +80,7 @@ public sealed class RelayEndpointTests
     }
 
     [Fact]
-    public async Task MemberCannotMutateRelayAndOwnerCannotLeaveOrKickSelf()
+    public async Task MembersCanListMembersButCannotMutateAndOwnerCannotLeaveOrKickSelf()
     {
         await using var factory = new ServerApiFactory();
         var ownerCredential = await CreateLinkedCredentialAsync(factory, "OwnerTwo", "owner-two");
@@ -96,6 +96,16 @@ public sealed class RelayEndpointTests
         Assert.Equal(HttpStatusCode.Forbidden, renameResponse.StatusCode);
         using var ownerLeaveResponse = await owner.DeleteAsync($"/v1/relays/{relay.RelayId:D}/membership");
         Assert.Equal(HttpStatusCode.Conflict, ownerLeaveResponse.StatusCode);
+
+        // Members see who is in the Relay and who owns it, but still cannot manage it.
+        var memberView = await (await member.GetAsync($"/v1/relays/{relay.RelayId:D}/members")).Content.ReadFromJsonAsync<RelayMemberListResponse>();
+        Assert.Equal(2, memberView!.Members.Count);
+        Assert.Equal("OwnerTwo", Assert.Single(memberView.Members, candidate => candidate.IsOwner).LastFmAccountName);
+
+        var outsiderCredential = await CreateLinkedCredentialAsync(factory, "OutsiderTwo", "outsider-two");
+        using var outsider = CreateClient(factory, outsiderCredential);
+        using var outsiderResponse = await outsider.GetAsync($"/v1/relays/{relay.RelayId:D}/members");
+        Assert.Equal(HttpStatusCode.NotFound, outsiderResponse.StatusCode);
 
         var members = await (await owner.GetAsync($"/v1/relays/{relay.RelayId:D}/members")).Content.ReadFromJsonAsync<RelayMemberListResponse>();
         var ownerMembership = Assert.Single(members!.Members, candidate => candidate.IsOwner);

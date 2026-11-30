@@ -21,13 +21,13 @@ public sealed class OverlayVisibilityTests
     }
 
     [Theory]
-    [InlineData(true, true, true)]
-    [InlineData(true, false, false)]
-    [InlineData(false, true, true)]
-    [InlineData(false, false, true)]
-    public void OwnCardSettingAffectsOnlyLocalCard(bool isLocal, bool showOwnCard, bool expected)
+    [InlineData(true, true, false, true)]
+    [InlineData(true, false, true, false)]
+    [InlineData(false, false, true, true)]
+    [InlineData(false, true, false, false)]
+    public void EachSettingAffectsOnlyItsOwnCards(bool isLocal, bool showOwnCard, bool showOtherCards, bool expected)
     {
-        Assert.Equal(expected, OverlayVisibility.ShouldRenderCard(isLocal, showOwnCard));
+        Assert.Equal(expected, OverlayVisibility.ShouldRenderCard(isLocal, showOwnCard, showOtherCards));
     }
 
     [Fact]
