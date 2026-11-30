@@ -148,7 +148,7 @@ This phase is intentionally collaborative with the product owner.
 ## Phase 7 — production readiness and rollout
 
 - [ ] Build a pinned non-root ARM64 image.
-- [ ] Add reviewed Compose/Nginx definitions in the infrastructure repository.
+- [x] Add reviewed Compose/Caddy definitions in the infrastructure repository. The XIV.fm stack is tracked in `platis/oracle-dev` under `stacks/xivfm` since 2026-11-30.
 - [ ] Configure secrets outside Git, HTTPS, alerts, and rollback. Off-site backups and restore tests are out of scope by owner decision (2026-11-28): the service holds no important data, and a lost database means users link again.
 - [x] Load-test 100 guaranteed worst-case active listeners, 200 expected mixed-use linked users, and at least 1,000 concurrent plugin sessions. Done 2026-11-28 and re-run 2026-11-30 (`docs/load-test.md`): every threshold passed and the request ceiling held.
 - [x] Meet the 30-second track-change target at 200 accounts. Owner decision (2026-11-30): budget raised to Last.fm's last published 5 requests/second, not-playing accounts checked every 60 s, playing accounts first under congestion. Load test p95 28.3 s.
