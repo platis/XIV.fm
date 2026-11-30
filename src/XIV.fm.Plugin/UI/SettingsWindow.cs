@@ -618,113 +618,122 @@ public sealed class SettingsWindow : Window
         ImGui.Separator();
         ImGui.Spacing();
 
-        var ownCard = this.configuration.ShowOwnListeningCard;
-        if (ImGui.Checkbox("My card", ref ownCard))
+        // Only the card chosen in the preview shows its settings, so one set is visible at a time.
+        if (!this.previewOtherPlayer)
         {
-            this.configuration.ShowOwnListeningCard = ownCard;
-            changed = true;
-        }
-
-        if (ownCard)
-        {
-            ImGui.Indent();
-            var ownOpacity = this.configuration.NormalizedOwnCardOpacityPercent;
-            changed |= DrawPercentSlider(
-                "Background opacity",
-                "##XIV.fm.OwnCardOpacity",
-                ref ownOpacity,
-                CardAppearance.MinimumOpacityPercent,
-                CardAppearance.MaximumOpacityPercent,
-                CardAppearance.DefaultOpacityPercent,
-                out var ownOpacityEdited);
-            if (ownOpacityEdited)
+            var ownCard = this.configuration.ShowOwnListeningCard;
+            if (ImGui.Checkbox("Show my card##XIV.fm.ShowOwnCard", ref ownCard))
             {
-                this.configuration.CardOpacityPercent = CardAppearance.NormalizeOpacityPercent(ownOpacity);
-                this.previewOtherPlayer = false;
-            }
-
-            var ownSize = this.configuration.NormalizedOwnCardSizePercent;
-            changed |= DrawPercentSlider(
-                "Size",
-                "##XIV.fm.OwnCardSize",
-                ref ownSize,
-                CardAppearance.MinimumSizePercent,
-                CardAppearance.MaximumSizePercent,
-                CardAppearance.DefaultSizePercent,
-                out var ownSizeEdited);
-            if (ownSizeEdited)
-            {
-                this.configuration.OwnCardSizePercent = CardAppearance.NormalizeSizePercent(ownSize);
-                this.previewOtherPlayer = false;
-            }
-
-            ImGui.Unindent();
-        }
-
-        ImGui.Spacing();
-        var otherCards = this.configuration.ShowOtherListeningCards;
-        if (ImGui.Checkbox("Other players’ cards", ref otherCards))
-        {
-            this.configuration.ShowOtherListeningCards = otherCards;
-            changed = true;
-        }
-
-        if (otherCards)
-        {
-            ImGui.Indent();
-            var otherOpacity = this.configuration.NormalizedOtherCardOpacityPercent;
-            changed |= DrawPercentSlider(
-                "Background opacity",
-                "##XIV.fm.OtherCardOpacity",
-                ref otherOpacity,
-                CardAppearance.MinimumOpacityPercent,
-                CardAppearance.MaximumOpacityPercent,
-                CardAppearance.DefaultOpacityPercent,
-                out var otherOpacityEdited);
-            if (otherOpacityEdited)
-            {
-                this.configuration.OtherCardOpacityPercent = CardAppearance.NormalizeOpacityPercent(otherOpacity);
-                this.previewOtherPlayer = true;
-            }
-
-            var otherSize = this.configuration.NormalizedOtherCardSizePercent;
-            changed |= DrawPercentSlider(
-                "Size",
-                "##XIV.fm.OtherCardSize",
-                ref otherSize,
-                CardAppearance.MinimumSizePercent,
-                CardAppearance.MaximumSizePercent,
-                CardAppearance.DefaultSizePercent,
-                out var otherSizeEdited);
-            if (otherSizeEdited)
-            {
-                this.configuration.OtherCardSizePercent = CardAppearance.NormalizeSizePercent(otherSize);
-                this.previewOtherPlayer = true;
-            }
-
-            ImGui.TextUnformatted("Show cards within");
-            var range = this.configuration.NormalizedRemoteCardDistanceYalms;
-            ImGui.SetNextItemWidth(-1f);
-            if (ImGui.SliderInt(
-                    "##XIV.fm.RemoteCardDistance",
-                    ref range,
-                    OverlayVisibility.MinimumRemoteDistanceYalms,
-                    OverlayVisibility.MaximumRemoteDistanceYalms,
-                    "%d yalms"))
-            {
-                this.configuration.RemoteCardDistanceYalms = OverlayVisibility.NormalizeRemoteDistance(range);
-            }
-
-            changed |= ImGui.IsItemDeactivatedAfterEdit();
-            if (range != OverlayVisibility.DefaultRemoteDistanceYalms &&
-                ImGui.SmallButton("Reset to 8 yalms"))
-            {
-                this.configuration.RemoteCardDistanceYalms = OverlayVisibility.DefaultRemoteDistanceYalms;
+                this.configuration.ShowOwnListeningCard = ownCard;
                 changed = true;
             }
 
-            ImGui.TextDisabled("Hold Alt and click a card to open its track; Alt and right-click hides that player.");
-            ImGui.Unindent();
+            if (ownCard)
+            {
+                var ownOpacity = this.configuration.NormalizedOwnCardOpacityPercent;
+                changed |= DrawPercentSlider(
+                    "Background opacity",
+                    "##XIV.fm.OwnCardOpacity",
+                    ref ownOpacity,
+                    CardAppearance.MinimumOpacityPercent,
+                    CardAppearance.MaximumOpacityPercent,
+                    CardAppearance.DefaultOpacityPercent,
+                    out var ownOpacityEdited);
+                if (ownOpacityEdited)
+                {
+                    this.configuration.CardOpacityPercent = CardAppearance.NormalizeOpacityPercent(ownOpacity);
+                    this.previewOtherPlayer = false;
+                }
+
+                var ownSize = this.configuration.NormalizedOwnCardSizePercent;
+                changed |= DrawPercentSlider(
+                    "Size",
+                    "##XIV.fm.OwnCardSize",
+                    ref ownSize,
+                    CardAppearance.MinimumSizePercent,
+                    CardAppearance.MaximumSizePercent,
+                    CardAppearance.DefaultSizePercent,
+                    out var ownSizeEdited);
+                if (ownSizeEdited)
+                {
+                    this.configuration.OwnCardSizePercent = CardAppearance.NormalizeSizePercent(ownSize);
+                    this.previewOtherPlayer = false;
+                }
+
+            }
+            else
+            {
+                ImGui.TextDisabled("Your card is hidden; other players’ cards still show.");
+            }
+        }
+        else
+        {
+            var otherCards = this.configuration.ShowOtherListeningCards;
+            if (ImGui.Checkbox("Show other players’ cards##XIV.fm.ShowOtherCards", ref otherCards))
+            {
+                this.configuration.ShowOtherListeningCards = otherCards;
+                changed = true;
+            }
+
+            if (otherCards)
+            {
+                var otherOpacity = this.configuration.NormalizedOtherCardOpacityPercent;
+                changed |= DrawPercentSlider(
+                    "Background opacity",
+                    "##XIV.fm.OtherCardOpacity",
+                    ref otherOpacity,
+                    CardAppearance.MinimumOpacityPercent,
+                    CardAppearance.MaximumOpacityPercent,
+                    CardAppearance.DefaultOpacityPercent,
+                    out var otherOpacityEdited);
+                if (otherOpacityEdited)
+                {
+                    this.configuration.OtherCardOpacityPercent = CardAppearance.NormalizeOpacityPercent(otherOpacity);
+                    this.previewOtherPlayer = true;
+                }
+
+                var otherSize = this.configuration.NormalizedOtherCardSizePercent;
+                changed |= DrawPercentSlider(
+                    "Size",
+                    "##XIV.fm.OtherCardSize",
+                    ref otherSize,
+                    CardAppearance.MinimumSizePercent,
+                    CardAppearance.MaximumSizePercent,
+                    CardAppearance.DefaultSizePercent,
+                    out var otherSizeEdited);
+                if (otherSizeEdited)
+                {
+                    this.configuration.OtherCardSizePercent = CardAppearance.NormalizeSizePercent(otherSize);
+                    this.previewOtherPlayer = true;
+                }
+
+                ImGui.TextUnformatted("Show cards within");
+                var range = this.configuration.NormalizedRemoteCardDistanceYalms;
+                ImGui.SetNextItemWidth(-1f);
+                if (ImGui.SliderInt(
+                        "##XIV.fm.RemoteCardDistance",
+                        ref range,
+                        OverlayVisibility.MinimumRemoteDistanceYalms,
+                        OverlayVisibility.MaximumRemoteDistanceYalms,
+                        "%d yalms"))
+                {
+                    this.configuration.RemoteCardDistanceYalms = OverlayVisibility.NormalizeRemoteDistance(range);
+                }
+
+                changed |= ImGui.IsItemDeactivatedAfterEdit();
+                if (range != OverlayVisibility.DefaultRemoteDistanceYalms &&
+                    ImGui.SmallButton("Reset to 8 yalms"))
+                {
+                    this.configuration.RemoteCardDistanceYalms = OverlayVisibility.DefaultRemoteDistanceYalms;
+                    changed = true;
+                }
+
+                ImGui.TextDisabled("Hold Alt and click a card to open its track; Alt and right-click hides that player.");
+            }
+            else
+            {
+                ImGui.TextDisabled("Other players’ cards are hidden; your card still shows.");
+            }
         }
 
         ImGui.Spacing();
@@ -780,13 +789,17 @@ public sealed class SettingsWindow : Window
         var scale = ImGuiHelpers.GlobalScale;
         ImGui.TextUnformatted("Preview");
         ImGui.SameLine();
-        if (ImGui.RadioButton("My card", !this.previewOtherPlayer))
+        // Unique IDs: the settings below reuse these labels.
+        if (ImGui.RadioButton("My card##XIV.fm.PreviewMine", !this.previewOtherPlayer))
             this.previewOtherPlayer = false;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Other players", this.previewOtherPlayer))
+        if (ImGui.RadioButton("Other players##XIV.fm.PreviewOthers", this.previewOtherPlayer))
             this.previewOtherPlayer = true;
 
         var card = this.overlaySnapshot().Cards.FirstOrDefault(candidate => candidate.IsLocal) ?? SampleCard;
+        // Other players see their own frames, not the developer's gold one.
+        if (this.previewOtherPlayer)
+            card = card with { SupportUrl = null };
         this.artworkCache.TryGet(card.ArtworkUrl, out var artwork);
         var cardScale = scale * CardAppearance.ToScale(this.previewOtherPlayer
             ? this.configuration.NormalizedOtherCardSizePercent

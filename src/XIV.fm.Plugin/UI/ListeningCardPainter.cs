@@ -158,18 +158,12 @@ public sealed class ListeningCardPainter
         var rounding = 5f * scale;
         var shadowColor = ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.2f));
         var softShadowColor = ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.09f));
-        // The developer's card keeps a gold frame, brighter while hovered.
-        var borderColor = ImGui.GetColorU32(isDeveloperCard
-            ? isHovered ? DeveloperGoldHovered : DeveloperGold
-            : isHovered
-                ? new Vector4(0.88f, 0.23f, 0.36f, 0.9f)
-                : GetAdaptiveBorderColor());
-        var highlightColor = ImGui.GetColorU32(isDeveloperCard
-            ? DeveloperGold with { W = 0.55f }
-            : isHovered
-                ? new Vector4(1f, 1f, 1f, 0.22f)
-                : GetAdaptiveHighlightColor());
-        var borderThickness = isDeveloperCard ? 1.5f * scale : 1f;
+        var borderColor = ImGui.GetColorU32(isHovered
+            ? new Vector4(0.88f, 0.23f, 0.36f, 0.9f)
+            : GetAdaptiveBorderColor());
+        var highlightColor = ImGui.GetColorU32(isHovered
+            ? new Vector4(1f, 1f, 1f, 0.22f)
+            : GetAdaptiveHighlightColor());
 
         // Overlay shadows extend past the card window; a preview must stay inside its own window.
         if (!clipToWindow)
@@ -185,18 +179,111 @@ public sealed class ListeningCardPainter
             shadowColor,
             rounding + scale);
         drawList.AddRectFilled(minimum, maximum, ImGui.GetColorU32(GetSurfaceColor(opacity)), rounding);
-        drawList.AddRect(minimum, maximum, borderColor, rounding, ImDrawFlags.None, borderThickness);
-        drawList.AddLine(
-            minimum + new Vector2(rounding, scale),
-            new Vector2(maximum.X - rounding, minimum.Y + scale),
-            highlightColor,
-            scale);
+        if (isDeveloperCard)
+        {
+            // The developer's card gets a slowly shifting prismatic frame instead of the plain border.
+            DrawPrismaticBorder(drawList, minimum, maximum, rounding, 1.6f * scale, isHovered);
+        }
+        else
+        {
+            drawList.AddRect(minimum, maximum, borderColor, rounding);
+            drawList.AddLine(
+                minimum + new Vector2(rounding, scale),
+                new Vector2(maximum.X - rounding, minimum.Y + scale),
+                highlightColor,
+                scale);
+        }
         if (!clipToWindow)
             drawList.PopClipRect();
     }
 
-    private static readonly Vector4 DeveloperGold = new(0.87f, 0.73f, 0.45f, 0.95f);
-    private static readonly Vector4 DeveloperGoldHovered = new(1f, 0.85f, 0.55f, 1f);
+    private const float PrismaticCycleSeconds = 6f;
+    private const float PrismaticSegmentLength = 4f;
+
+    /// <summary>
+    /// Traces the rounded card outline in short segments, each tinted by its position along the outline
+    /// plus time, so a soft rainbow travels around the card like holographic foil.
+    /// </summary>
+    private static void DrawPrismaticBorder(
+        ImDrawListPtr drawList,
+        Vector2 minimum,
+        Vector2 maximum,
+        float rounding,
+        float thickness,
+        bool isHovered)
+    {
+        Span<Vector2> outline = stackalloc Vector2[512];
+        var count = BuildRoundedOutline(outline, minimum, maximum, rounding);
+        if (count < 2)
+            return;
+
+        var perimeter = 0f;
+        for (var index = 0; index < count; index++)
+            perimeter += Vector2.Distance(outline[index], outline[(index + 1) % count]);
+
+        var phase = (float)(ImGui.GetTime() / PrismaticCycleSeconds % 1d);
+        var saturation = isHovered ? 0.6f : 0.45f;
+        var travelled = 0f;
+        for (var index = 0; index < count; index++)
+        {
+            var start = outline[index];
+            var end = outline[(index + 1) % count];
+            var length = Vector2.Distance(start, end);
+            var hue = (((travelled + (length / 2f)) / perimeter) + phase) % 1f;
+            drawList.AddLine(start, end, ImGui.GetColorU32(FromHsv(hue, saturation, 1f, 0.95f)), thickness);
+            travelled += length;
+        }
+    }
+
+    private static int BuildRoundedOutline(Span<Vector2> points, Vector2 minimum, Vector2 maximum, float rounding)
+    {
+        var radius = MathF.Min(rounding, MathF.Min(maximum.X - minimum.X, maximum.Y - minimum.Y) / 2f);
+        var count = 0;
+        // Corners clockwise from top-left, each joined to the next by a subdivided straight edge.
+        ReadOnlySpan<(float X, float Y, float StartAngle)> corners =
+        [
+            (minimum.X + radius, minimum.Y + radius, MathF.PI),
+            (maximum.X - radius, minimum.Y + radius, 1.5f * MathF.PI),
+            (maximum.X - radius, maximum.Y - radius, 0f),
+            (minimum.X + radius, maximum.Y - radius, 0.5f * MathF.PI),
+        ];
+        for (var corner = 0; corner < corners.Length; corner++)
+        {
+            var (centerX, centerY, startAngle) = corners[corner];
+            for (var step = 0; step <= 4 && count < points.Length; step++)
+            {
+                var angle = startAngle + (step / 4f * MathF.PI / 2f);
+                points[count++] = new Vector2(centerX + (MathF.Cos(angle) * radius), centerY + (MathF.Sin(angle) * radius));
+            }
+
+            var (nextX, nextY, nextAngle) = corners[(corner + 1) % corners.Length];
+            var edgeStart = points[count - 1];
+            var edgeEnd = new Vector2(nextX + (MathF.Cos(nextAngle) * radius), nextY + (MathF.Sin(nextAngle) * radius));
+            var segments = (int)MathF.Max(1f, Vector2.Distance(edgeStart, edgeEnd) / PrismaticSegmentLength);
+            for (var segment = 1; segment < segments && count < points.Length; segment++)
+                points[count++] = Vector2.Lerp(edgeStart, edgeEnd, segment / (float)segments);
+        }
+
+        return count;
+    }
+
+    private static Vector4 FromHsv(float hue, float saturation, float value, float alpha)
+    {
+        var sector = hue * 6f;
+        var chroma = value * saturation;
+        var secondary = chroma * (1f - MathF.Abs((sector % 2f) - 1f));
+        var (red, green, blue) = (int)sector switch
+        {
+            0 => (chroma, secondary, 0f),
+            1 => (secondary, chroma, 0f),
+            2 => (0f, chroma, secondary),
+            3 => (0f, secondary, chroma),
+            4 => (secondary, 0f, chroma),
+            _ => (chroma, 0f, secondary),
+        };
+        var lift = value - chroma;
+        return new Vector4(red + lift, green + lift, blue + lift, alpha);
+    }
 
     private static Vector4 GetSurfaceColor(float opacity) => new(0.169f, 0.169f, 0.169f, opacity);
 

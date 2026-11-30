@@ -4,6 +4,15 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+### Fixed
+
+- Overlay: the "My card" switch could not be turned off, because it shared its ID with the preview's "My card" option.
+
+### Changed
+
+- Overlay: the preview's My card / Other players choice now picks which settings show, so only one card's switch and sliders are visible at a time.
+- The developer's card has a slowly shifting prismatic frame instead of a plain gold one.
+
 ## [0.1.45] - 2026-11-30
 
 ### Added
