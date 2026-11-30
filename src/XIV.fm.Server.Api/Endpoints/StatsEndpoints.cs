@@ -14,6 +14,9 @@ public static class StatsEndpoints
     public const string PagePath = "/internal/stats";
     public const string JsonPath = "/internal/stats.json";
 
+    // The owner reads the page in São Paulo time (GMT-3, no daylight saving); fall back to a fixed offset.
+    private static readonly TimeZoneInfo OwnerTimeZone = FindOwnerTimeZone();
+
     public static void MapStatsEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet(PagePath, PageAsync).ExcludeFromDescription();
@@ -62,6 +65,18 @@ public static class StatsEndpoints
         return await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    private static TimeZoneInfo FindOwnerTimeZone()
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+        }
+        catch (Exception exception) when (exception is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            return TimeZoneInfo.CreateCustomTimeZone("GMT-3", TimeSpan.FromHours(-3), "GMT-3", "GMT-3");
+        }
+    }
+
     private static string Render(ServerStats stats)
     {
         var tiles = new (string Label, int Value, string Note)[]
@@ -96,7 +111,8 @@ public static class StatsEndpoints
             <body>
             <h1>XIV.fm</h1>
             """);
-        html.Append(CultureInfo.InvariantCulture, $"<p>Updated {stats.GeneratedAt:yyyy-MM-dd HH:mm:ss} UTC · refreshes every 30 seconds</p>\n<div class=\"grid\">\n");
+        var local = TimeZoneInfo.ConvertTime(stats.GeneratedAt, OwnerTimeZone);
+        html.Append(CultureInfo.InvariantCulture, $"<p>Updated {local:yyyy-MM-dd HH:mm:ss} (GMT-3) · refreshes every 30 seconds</p>\n<div class=\"grid\">\n");
         foreach (var (label, value, note) in tiles)
         {
             html.Append(CultureInfo.InvariantCulture,
