@@ -4,15 +4,26 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+## [0.1.41] - 2026-11-30
+
 ### Changed
 
+- Show album covers only from Last.fm's image server.
+- Build with .NET SDK 10.0.404.
 - Server: allow up to 5 Last.fm requests per second, up from 3.5.
 - Server: check online accounts with nothing playing every 60 seconds instead of 20, and check playing accounts first when the request budget is busy, so track changes show sooner with many players online.
+- Server: update to .NET 10.0.15 with its security fixes.
+- Server: the former `sslip.io` and Tailscale Funnel addresses are retired; plugins since v0.1.34 already use `api.xivfm.form-a.page`.
 
 ### Added
 
-- Server: a disposable load test (`scripts/load-test.sh`) with a fake Last.fm.
+- A privacy notice ([`PRIVACY.md`](PRIVACY.md)).
+- Server: a disposable load test (`scripts/load-test.sh`) and a Last.fm budget test (`scripts/budget-test.sh`) with a fake Last.fm.
 - Server: `GET /health/status` reports PostgreSQL, Redis, and Last.fm polling separately for the private status page; Last.fm polling shows as degraded once every poll has failed for five minutes, and stays so while retries keep failing.
+
+### Fixed
+
+- Server: Last.fm redirects are no longer followed, so every Last.fm request counts against the shared limit.
 
 ## [0.1.40] - 2026-11-25
 
