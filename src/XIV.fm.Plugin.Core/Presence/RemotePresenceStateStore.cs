@@ -41,7 +41,8 @@ public sealed class RemotePresenceStateStore
                         entry.Character.Name,
                         entry.Character.HomeWorldId),
                     entry.Listening,
-                    now))
+                    now,
+                    entry.SupportUrl))
                 .OfType<OverlayCard>()
                 .ToImmutableArray();
         lock (this.gate)

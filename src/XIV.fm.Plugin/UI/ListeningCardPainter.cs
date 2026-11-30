@@ -77,7 +77,7 @@ public sealed class ListeningCardPainter
             ((CardHeight - ArtworkSize) / 2f) * scale);
         var artworkMaximum = contentMinimum + new Vector2(ArtworkSize * scale);
 
-        DrawCardSurface(drawList, cardMinimum, cardMaximum, scale, opacity, isHovered, clipToWindow);
+        DrawCardSurface(drawList, cardMinimum, cardMaximum, scale, opacity, isHovered, card.IsDeveloperCard, clipToWindow);
         if (artwork is not null)
         {
             var artworkRounding = 3f * scale;
@@ -152,17 +152,24 @@ public sealed class ListeningCardPainter
         float scale,
         float opacity,
         bool isHovered,
+        bool isDeveloperCard,
         bool clipToWindow)
     {
         var rounding = 5f * scale;
         var shadowColor = ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.2f));
         var softShadowColor = ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.09f));
-        var borderColor = ImGui.GetColorU32(isHovered
-            ? new Vector4(0.88f, 0.23f, 0.36f, 0.9f)
-            : GetAdaptiveBorderColor());
-        var highlightColor = ImGui.GetColorU32(isHovered
-            ? new Vector4(1f, 1f, 1f, 0.22f)
-            : GetAdaptiveHighlightColor());
+        // The developer's card keeps a gold frame, brighter while hovered.
+        var borderColor = ImGui.GetColorU32(isDeveloperCard
+            ? isHovered ? DeveloperGoldHovered : DeveloperGold
+            : isHovered
+                ? new Vector4(0.88f, 0.23f, 0.36f, 0.9f)
+                : GetAdaptiveBorderColor());
+        var highlightColor = ImGui.GetColorU32(isDeveloperCard
+            ? DeveloperGold with { W = 0.55f }
+            : isHovered
+                ? new Vector4(1f, 1f, 1f, 0.22f)
+                : GetAdaptiveHighlightColor());
+        var borderThickness = isDeveloperCard ? 1.5f * scale : 1f;
 
         // Overlay shadows extend past the card window; a preview must stay inside its own window.
         if (!clipToWindow)
@@ -178,7 +185,7 @@ public sealed class ListeningCardPainter
             shadowColor,
             rounding + scale);
         drawList.AddRectFilled(minimum, maximum, ImGui.GetColorU32(GetSurfaceColor(opacity)), rounding);
-        drawList.AddRect(minimum, maximum, borderColor, rounding);
+        drawList.AddRect(minimum, maximum, borderColor, rounding, ImDrawFlags.None, borderThickness);
         drawList.AddLine(
             minimum + new Vector2(rounding, scale),
             new Vector2(maximum.X - rounding, minimum.Y + scale),
@@ -187,6 +194,9 @@ public sealed class ListeningCardPainter
         if (!clipToWindow)
             drawList.PopClipRect();
     }
+
+    private static readonly Vector4 DeveloperGold = new(0.87f, 0.73f, 0.45f, 0.95f);
+    private static readonly Vector4 DeveloperGoldHovered = new(1f, 0.85f, 0.55f, 1f);
 
     private static Vector4 GetSurfaceColor(float opacity) => new(0.169f, 0.169f, 0.169f, opacity);
 

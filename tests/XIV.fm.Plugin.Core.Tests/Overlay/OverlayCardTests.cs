@@ -150,4 +150,25 @@ public sealed class OverlayCardTests
         Assert.Null(notPlaying);
         Assert.Null(unavailable);
     }
+
+    [Theory]
+    [InlineData("https://ko-fi.com/xivfm", true)]
+    [InlineData("https://www.ko-fi.com/xivfm", true)]
+    [InlineData("https://ko-fi.com/", false)]
+    [InlineData("http://ko-fi.com/xivfm", false)]
+    [InlineData("https://ko-fi.com.example.com/xivfm", false)]
+    [InlineData("https://patreon.com/xivfm", false)]
+    public void OnlyKoFiPagesMakeADeveloperCard(string supportUrl, bool expected)
+    {
+        var listening = new ListeningState(
+            ListeningStatus.Playing,
+            false,
+            Now,
+            new Track("Track", "Artist", null, null, null, null));
+
+        var card = OverlayCard.RemoteListening(Character, listening, Now, new Uri(supportUrl));
+
+        Assert.NotNull(card);
+        Assert.Equal(expected, card.IsDeveloperCard);
+    }
 }

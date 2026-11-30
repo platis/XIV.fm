@@ -73,6 +73,9 @@ public sealed class ServerSyncCoordinator : IDisposable
 
     public ListeningState OwnListening => this.ownListening.Read(DateTimeOffset.UtcNow);
 
+    /// <summary>Set when this account is the developer's, so their own card is gold too.</summary>
+    public Uri? OwnSupportUrl { get; private set; }
+
     public ImmutableArray<OverlayCard> GetRemoteCards(DateTimeOffset now) =>
         this.remotePresence.Read(now);
 
@@ -225,6 +228,7 @@ public sealed class ServerSyncCoordinator : IDisposable
                 this.consecutiveFailures = 0;
                 this.knownSnapshotVersion = result.Response.LocationPresence.Version;
                 listeningChanged = this.ownListening.Apply(result.Response.OwnListening, now);
+                this.OwnSupportUrl = result.Response.OwnSupportUrl;
                 this.nextSyncAt = now.Add(SyncTimingPolicy.FromServerDelay(result.Response.NextSyncAfterSeconds));
                 this.lastSuccessAt = now;
                 this.lastError = null;

@@ -44,6 +44,7 @@ public sealed class NameplateCardRenderer
     private readonly Func<float> otherCardScale;
     private readonly Func<bool> isInteractionModifierHeld;
     private readonly Action<Uri> openTrackLink;
+    private readonly Action<Uri> openSupportLink;
     private readonly Action<CharacterIdentity, string> hidePlayer;
     private OverlayRenderDiagnostics diagnostics = OverlayRenderDiagnostics.Empty;
     private DateTimeOffset nextDiagnosticsPublishAt = DateTimeOffset.MinValue;
@@ -65,6 +66,7 @@ public sealed class NameplateCardRenderer
         Func<float> otherCardScale,
         Func<bool> isInteractionModifierHeld,
         Action<Uri> openTrackLink,
+        Action<Uri> openSupportLink,
         Action<CharacterIdentity, string> hidePlayer)
     {
         this.objectTable = objectTable;
@@ -83,6 +85,7 @@ public sealed class NameplateCardRenderer
         this.otherCardScale = otherCardScale;
         this.isInteractionModifierHeld = isInteractionModifierHeld;
         this.openTrackLink = openTrackLink;
+        this.openSupportLink = openSupportLink;
         this.hidePlayer = hidePlayer;
     }
 
@@ -289,7 +292,9 @@ public sealed class NameplateCardRenderer
         var windowId = $"XIV.fm card###XIV.fm.Card.{card.Character.Name}.{card.Character.HomeWorldId}";
         // Mock cards sit on real players and must not change the hidden list.
         var canHide = !card.IsLocal && card.IsLastFm;
-        var isInteractive = interactionModifierHeld && (card.TrackUrl is not null || canHide);
+        // The developer's card opens their Ko-fi page instead of the track.
+        var clickTarget = card.SupportUrl ?? card.TrackUrl;
+        var isInteractive = interactionModifierHeld && (clickTarget is not null || canHide);
         var windowFlags = isInteractive
             ? CardWindowFlags
             : CardWindowFlags | ImGuiWindowFlags.NoMouseInputs;
@@ -308,8 +313,13 @@ public sealed class NameplateCardRenderer
                 if (isInteractive)
                 {
                     ImGui.SetCursorScreenPos(cardMinimum);
-                    if (ImGui.InvisibleButton("XIV.fm card action", cardSize) && card.TrackUrl is not null)
-                        this.openTrackLink(card.TrackUrl);
+                    if (ImGui.InvisibleButton("XIV.fm card action", cardSize) && clickTarget is not null)
+                    {
+                        if (card.SupportUrl is not null)
+                            this.openSupportLink(card.SupportUrl);
+                        else
+                            this.openTrackLink(clickTarget);
+                    }
                     isHovered = ImGui.IsItemHovered();
                     if (canHide && ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
@@ -321,7 +331,9 @@ public sealed class NameplateCardRenderer
                     if (isHovered)
                     {
                         ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                        ImGui.SetTooltip(GetInteractionHint(card.TrackUrl is not null, canHide));
+                        ImGui.SetTooltip(card.IsDeveloperCard
+                            ? GetDeveloperHint(canHide)
+                            : GetInteractionHint(card.TrackUrl is not null, canHide));
                     }
                 }
 
@@ -349,6 +361,10 @@ public sealed class NameplateCardRenderer
 
         return cardWindow;
     }
+
+    private static string GetDeveloperHint(bool canHide) => canHide
+        ? "XIV.fm developer\nClick: support the developer on Ko-fi\nRight-click: hide this player’s card"
+        : "XIV.fm developer\nClick: support the developer on Ko-fi";
 
     private static string GetInteractionHint(bool canOpen, bool canHide) => (canOpen, canHide) switch
     {

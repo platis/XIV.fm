@@ -166,6 +166,9 @@ builder.Services.AddHostedService<ListeningPollingHostedService>();
 builder.Services.AddSingleton<AccountLinkApplicationService>();
 builder.Services.AddSingleton(CreateRelayOptions(builder.Configuration));
 builder.Services.AddSingleton<RelayApplicationService>();
+builder.Services.AddSingleton(DeveloperCardOptions.Create(
+    builder.Configuration["XIVFM_DEVELOPER_ACCOUNT_ID"],
+    builder.Configuration["XIVFM_DEVELOPER_SUPPORT_URL"]));
 builder.Services.AddSingleton<PublicPresenceSnapshotService>();
 builder.Services.AddSingleton<RelayPresenceSnapshotService>();
 builder.Services.AddSingleton<SyncApplicationService>();

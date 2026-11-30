@@ -139,6 +139,7 @@ public sealed class Plugin : IDalamudPlugin
             () => CardAppearance.ToScale(this.configuration.NormalizedOtherCardSizePercent),
             () => keyState[VirtualKey.MENU],
             this.OpenTrackLink,
+            this.OpenSupportLink,
             this.HidePlayer);
         DevelopmentOverlayCoordinator? overlayCoordinator = null;
         this.serverSyncCoordinator = new ServerSyncCoordinator(
@@ -158,7 +159,11 @@ public sealed class Plugin : IDalamudPlugin
             objectTable,
             this.stateStore,
             (character, now) => this.HasInstallationCredential
-                ? OverlayCard.LocalListening(character, this.serverSyncCoordinator.OwnListening, now)
+                ? OverlayCard.LocalListening(
+                    character,
+                    this.serverSyncCoordinator.OwnListening,
+                    now,
+                    this.serverSyncCoordinator.OwnSupportUrl)
                 : null,
             now => this.serverSyncCoordinator.GetRemoteCards(now)
                 .Where(card => !HiddenPlayers.IsHidden(this.configuration.HiddenPlayers, card.Character)),
@@ -479,6 +484,15 @@ public sealed class Plugin : IDalamudPlugin
 
         if (this.TryOpenAuthorizationLink(trackUrl) is not null)
             this.chatGui.PrintError("The Last.fm track could not be opened in your default browser.", "XIV.fm");
+    }
+
+    private void OpenSupportLink(Uri supportUrl)
+    {
+        if (!SupportLinkPolicy.IsAllowed(supportUrl))
+            return;
+
+        if (this.TryOpenAuthorizationLink(supportUrl) is not null)
+            this.chatGui.PrintError("The Ko-fi page could not be opened in your default browser.", "XIV.fm");
     }
 
     private bool HasInstallationCredential => this.GetSyncSettings().InstallationCredential.Length >= 32;

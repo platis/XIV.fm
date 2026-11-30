@@ -8,6 +8,7 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ### Added
 
+- The developer's card is gold for everyone, and clicking it (hold Alt) opens their Ko-fi page. It follows the developer's XIV.fm account, not a character.
 - Relay members can see who is in the Relay and who owns it.
 - Overlay: a separate switch for other players' cards.
 

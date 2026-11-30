@@ -1327,6 +1327,14 @@
           },
           "locationPresence": {
             "$ref": "#/components/schemas/SnapshotResult"
+          },
+          "ownSupportUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Set when the signed-in account is the developer's, so their own card is gold too."
           }
         }
       },
@@ -1510,6 +1518,14 @@
           },
           "listening": {
             "$ref": "#/components/schemas/ListeningState"
+          },
+          "supportUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Set only on the developer's card; the plugin draws it gold and links to this Ko-fi page."
           }
         }
       },

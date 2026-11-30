@@ -23,6 +23,7 @@ public sealed class RelayPresenceSnapshotService
     private readonly ListeningFreshnessPolicy freshnessPolicy;
     private readonly IPresenceSnapshotTelemetry telemetry;
     private readonly TimeProvider timeProvider;
+    private readonly DeveloperCardOptions developerCard;
 
     public RelayPresenceSnapshotService(
         IRelayStore relayStore,
@@ -31,7 +32,8 @@ public sealed class RelayPresenceSnapshotService
         IRelayPresenceSnapshotCache snapshotCache,
         ListeningFreshnessPolicy freshnessPolicy,
         IPresenceSnapshotTelemetry telemetry,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        DeveloperCardOptions? developerCard = null)
     {
         this.relayStore = relayStore;
         this.presenceStore = presenceStore;
@@ -40,6 +42,7 @@ public sealed class RelayPresenceSnapshotService
         this.freshnessPolicy = freshnessPolicy;
         this.telemetry = telemetry;
         this.timeProvider = timeProvider;
+        this.developerCard = developerCard ?? DeveloperCardOptions.None;
     }
 
     /// <returns>The viewer's current Relay revisions, or null when any membership is missing.</returns>
@@ -135,7 +138,8 @@ public sealed class RelayPresenceSnapshotService
             var entries = visible
                 .Select(heartbeat => new PresenceEntry(
                     new CharacterIdentity(heartbeat.Character.Name, heartbeat.Character.HomeWorldId),
-                    this.MapListening(listening.GetValueOrDefault(heartbeat.AccountId!.Value), now)))
+                    this.MapListening(listening.GetValueOrDefault(heartbeat.AccountId!.Value), now),
+                    this.developerCard.SupportUrlFor(heartbeat.AccountId)))
                 .ToList();
             var snapshot = new PresenceSnapshot(
                 new LocationScope(location.CurrentWorldId, location.TerritoryId, location.MapId, location.InstanceId),

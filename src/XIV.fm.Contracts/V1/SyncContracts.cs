@@ -16,4 +16,5 @@ public sealed record SyncResponse(
     DateTimeOffset PresenceExpiresAt,
     int NextSyncAfterSeconds,
     ListeningState OwnListening,
-    SnapshotResult LocationPresence);
+    SnapshotResult LocationPresence,
+    Uri? OwnSupportUrl = null);

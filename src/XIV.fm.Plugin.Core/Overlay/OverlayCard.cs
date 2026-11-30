@@ -3,7 +3,8 @@ using XIV.fm.Contracts.V1;
 namespace XIV.fm.Plugin.Core.Overlay;
 
 /// <summary>
-/// Immutable presentation state for one character card.
+/// Immutable presentation state for one character card. A <see cref="SupportUrl"/> marks the developer's
+/// card, drawn gold and linking to their Ko-fi page.
 /// </summary>
 public sealed record OverlayCard(
     CharacterIdentity Character,
@@ -13,12 +14,16 @@ public sealed record OverlayCard(
     bool IsStale = false,
     bool IsLastFm = false,
     Uri? ArtworkUrl = null,
-    Uri? TrackUrl = null)
+    Uri? TrackUrl = null,
+    Uri? SupportUrl = null)
 {
+    public bool IsDeveloperCard => this.SupportUrl is not null;
+
     public static OverlayCard? LocalListening(
         CharacterIdentity character,
         ListeningState listening,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        Uri? supportUrl = null)
     {
         if (listening.Status != ListeningStatus.Playing || listening.Track is null)
             return null;
@@ -35,15 +40,17 @@ public sealed record OverlayCard(
                 : null,
             TrackUrl: LastFmLinkPolicy.IsAllowed(listening.Track.TrackUrl)
                 ? listening.Track.TrackUrl
-                : null);
+                : null,
+            SupportUrl: SupportLinkPolicy.IsAllowed(supportUrl) ? supportUrl : null);
     }
 
     public static OverlayCard? RemoteListening(
         CharacterIdentity character,
         ListeningState listening,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        Uri? supportUrl = null)
     {
-        var localShape = LocalListening(character, listening, now);
+        var localShape = LocalListening(character, listening, now, supportUrl);
         return localShape is null ? null : localShape with { IsLocal = false };
     }
 

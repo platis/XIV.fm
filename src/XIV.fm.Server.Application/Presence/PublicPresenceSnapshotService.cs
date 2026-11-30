@@ -21,6 +21,7 @@ public sealed class PublicPresenceSnapshotService
     private readonly ListeningFreshnessPolicy freshnessPolicy;
     private readonly IPresenceSnapshotTelemetry telemetry;
     private readonly TimeProvider timeProvider;
+    private readonly DeveloperCardOptions developerCard;
 
     public PublicPresenceSnapshotService(
         IPresenceStore presenceStore,
@@ -28,7 +29,8 @@ public sealed class PublicPresenceSnapshotService
         IPublicPresenceSnapshotCache snapshotCache,
         ListeningFreshnessPolicy freshnessPolicy,
         IPresenceSnapshotTelemetry telemetry,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        DeveloperCardOptions? developerCard = null)
     {
         this.presenceStore = presenceStore;
         this.listeningStateStore = listeningStateStore;
@@ -36,6 +38,7 @@ public sealed class PublicPresenceSnapshotService
         this.freshnessPolicy = freshnessPolicy;
         this.telemetry = telemetry;
         this.timeProvider = timeProvider;
+        this.developerCard = developerCard ?? DeveloperCardOptions.None;
     }
 
     public async ValueTask<PresenceSnapshot> GetAsync(
@@ -77,7 +80,8 @@ public sealed class PublicPresenceSnapshotService
             var entries = visible
                 .Select(heartbeat => new PresenceEntry(
                     new CharacterIdentity(heartbeat.Character.Name, heartbeat.Character.HomeWorldId),
-                    this.MapListening(listening.GetValueOrDefault(heartbeat.AccountId!.Value), now)))
+                    this.MapListening(listening.GetValueOrDefault(heartbeat.AccountId!.Value), now),
+                    this.developerCard.SupportUrlFor(heartbeat.AccountId)))
                 .ToList();
 
             var contractLocation = new LocationScope(

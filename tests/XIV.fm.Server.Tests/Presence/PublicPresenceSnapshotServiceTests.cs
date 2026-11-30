@@ -71,6 +71,43 @@ public sealed class PublicPresenceSnapshotServiceTests
     }
 
     [Fact]
+    public async Task OnlyTheDeveloperAccountCarriesTheSupportLink()
+    {
+        var presence = new InMemoryPresenceStore();
+        var listening = new InMemoryListeningStateStore();
+        var developer = CreateHeartbeat("Dev Cat", Location, Now.AddMinutes(1));
+        var player = CreateHeartbeat("Player Cat", Location, Now.AddMinutes(1));
+        var supportUrl = new Uri("https://ko-fi.com/xivfm");
+        var service = CreateService(
+            presence,
+            listening,
+            new DeveloperCardOptions(developer.AccountId, supportUrl));
+        await presence.UpsertAsync(developer, CancellationToken.None);
+        await presence.UpsertAsync(player, CancellationToken.None);
+
+        var snapshot = await service.GetAsync(Location, CancellationToken.None);
+
+        Assert.Equal(supportUrl, Assert.Single(snapshot.Entries, entry => entry.Character.Name == "Dev Cat").SupportUrl);
+        Assert.Null(Assert.Single(snapshot.Entries, entry => entry.Character.Name == "Player Cat").SupportUrl);
+    }
+
+    [Theory]
+    [InlineData(null, null, true)]
+    [InlineData("8f7a64ba-0c4d-4c49-8a7b-2a3df1c41e5e", "https://ko-fi.com/xivfm", true)]
+    [InlineData("8f7a64ba-0c4d-4c49-8a7b-2a3df1c41e5e", "https://example.com/xivfm", false)]
+    [InlineData("8f7a64ba-0c4d-4c49-8a7b-2a3df1c41e5e", "http://ko-fi.com/xivfm", false)]
+    [InlineData("8f7a64ba-0c4d-4c49-8a7b-2a3df1c41e5e", "https://ko-fi.com/", false)]
+    [InlineData("not-a-guid", "https://ko-fi.com/xivfm", false)]
+    [InlineData("8f7a64ba-0c4d-4c49-8a7b-2a3df1c41e5e", null, false)]
+    public void DeveloperCardSettingsAcceptOnlyAnAccountAndAKoFiPage(string? accountId, string? url, bool valid)
+    {
+        if (valid)
+            DeveloperCardOptions.Create(accountId, url);
+        else
+            Assert.Throws<InvalidOperationException>(() => DeveloperCardOptions.Create(accountId, url));
+    }
+
+    [Fact]
     public async Task CrowdedSnapshotIsBoundedToFiveHundredEntries()
     {
         var presence = new InMemoryPresenceStore();
@@ -90,7 +127,8 @@ public sealed class PublicPresenceSnapshotServiceTests
 
     private static PublicPresenceSnapshotService CreateService(
         IPresenceStore presence,
-        IListeningStateStore listening)
+        IListeningStateStore listening,
+        DeveloperCardOptions? developerCard = null)
     {
         var options = ListeningPollingOptions.Default;
         return new PublicPresenceSnapshotService(
@@ -99,7 +137,8 @@ public sealed class PublicPresenceSnapshotServiceTests
             new InMemoryPublicPresenceSnapshotCache(),
             new ListeningFreshnessPolicy(options),
             NullPresenceSnapshotTelemetry.Instance,
-            new FixedTimeProvider());
+            new FixedTimeProvider(),
+            developerCard);
     }
 
     private static PresenceHeartbeat CreateHeartbeat(

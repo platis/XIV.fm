@@ -28,6 +28,7 @@ public sealed class SyncApplicationService
     private readonly IListeningPollingTelemetry listeningTelemetry;
     private readonly RelayOptions relayOptions;
     private readonly TimeProvider timeProvider;
+    private readonly DeveloperCardOptions developerCard;
 
     public SyncApplicationService(
         IPresenceStore presenceStore,
@@ -39,7 +40,8 @@ public sealed class SyncApplicationService
         RelayPresenceSnapshotService relaySnapshotService,
         IListeningPollingTelemetry listeningTelemetry,
         RelayOptions relayOptions,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        DeveloperCardOptions? developerCard = null)
     {
         this.presenceStore = presenceStore;
         this.linkedAccountResolver = linkedAccountResolver;
@@ -51,6 +53,7 @@ public sealed class SyncApplicationService
         this.listeningTelemetry = listeningTelemetry;
         this.relayOptions = relayOptions;
         this.timeProvider = timeProvider;
+        this.developerCard = developerCard ?? DeveloperCardOptions.None;
     }
 
     public async ValueTask<SyncResult> SyncAsync(
@@ -214,7 +217,8 @@ public sealed class SyncApplicationService
             presenceExpiresAt,
             ListeningRefreshSyncAfterSeconds,
             ownListening,
-            locationPresence);
+            locationPresence,
+            this.developerCard.SupportUrlFor(linkedAccount?.AccountId));
         return SyncResult.Success(response);
     }
 
