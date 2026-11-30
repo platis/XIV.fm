@@ -3,10 +3,10 @@
     "Author": "platis",
     "Name": "XIV.fm",
     "InternalName": "XIV.fm",
-    "AssemblyVersion": "0.1.42.0",
+    "AssemblyVersion": "0.1.43.0",
     "Punchline": "Share what you are listening to in Final Fantasy XIV.",
     "Description": "XIV.fm displays Last.fm listening presence on cards anchored above player nameplates.",
-    "Changelog": "- Fixed: album covers load again. v0.1.41 accepted only one of Last.fm's image servers, and Last.fm sends covers from the other.",
+    "Changelog": "- The server-info-bar shortcut now reads .fm and turns grey instead of red while cards are hidden.\n- Relays settings: join first, then your Relays, then create. Routine notices are gone and confirmations are a single line.",
     "Tags": [
       "lastfm",
       "music",
@@ -15,8 +15,8 @@
     ],
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
-    "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.42/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.42/latest.zip",
+    "DownloadLinkInstall": "https://github.com/platis/XIV.fm/releases/download/v0.1.43/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/platis/XIV.fm/releases/download/v0.1.43/latest.zip",
     "RepoUrl": "https://github.com/platis/XIV.fm"
   }
 ]
