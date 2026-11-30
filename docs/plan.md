@@ -147,9 +147,9 @@ This phase is intentionally collaborative with the product owner.
 
 ## Phase 7 — production readiness and rollout
 
-- [ ] Build a pinned non-root ARM64 image.
+- [x] Build a pinned non-root ARM64 image. The live API runs a digest-pinned ARM64 image as the non-root `app` user (verified 2026-11-30).
 - [x] Add reviewed Compose/Caddy definitions in the infrastructure repository. The XIV.fm stack is tracked in `platis/oracle-dev` under `stacks/xivfm` since 2026-11-30.
-- [ ] Configure secrets outside Git, HTTPS, alerts, and rollback. Off-site backups and restore tests are out of scope by owner decision (2026-11-28): the service holds no important data, and a lost database means users link again.
+- [x] Configure secrets outside Git, HTTPS, alerts, and rollback. Off-site backups and restore tests are out of scope by owner decision (2026-11-28): the service holds no important data, and a lost database means users link again. Since 2026-11-30 the server's Gatus status page alerts a Discord channel when the public API, PostgreSQL, Redis, or Last.fm polling fails. An external monitor for a full server outage (planned: UptimeRobot on `/health/ready`) is deferred until after launch by owner decision (2026-11-30).
 - [x] Load-test 100 guaranteed worst-case active listeners, 200 expected mixed-use linked users, and at least 1,000 concurrent plugin sessions. Done 2026-11-28 and re-run 2026-11-30 (`docs/load-test.md`): every threshold passed and the request ceiling held.
 - [x] Meet the 30-second track-change target at 200 accounts. Owner decision (2026-11-30): budget raised to Last.fm's last published 5 requests/second, not-playing accounts checked every 60 s, playing accounts first under congestion. Load test p95 28.3 s.
 - [ ] Validate that the global Last.fm budget cannot be exceeded under reconnects, retries, or manual actions.
@@ -174,4 +174,4 @@ This phase is intentionally collaborative with the product owner.
 1. Validate automatic Custom selection after both create and join, the disclosure-table management flow, and playing-only card visibility in game.
 2. Reconfirm the final independent card-size controls and `.FM` server-info-bar states, then close Phase 6.
 3. Defer manual multi-account social testing to the private alpha; existing automated and disposable-stack coverage remains the current acceptance basis.
-4. Continue Phase 7 production hardening. Public rollout is gated on the load test and an external alert, not on Last.fm approval (owner decision, 2026-11-28).
+4. Continue Phase 7 production hardening. The load test has passed; public rollout is not gated on Last.fm approval (owner decision, 2026-11-28) or on an external server-outage monitor, which follows after launch (owner decision, 2026-11-30).
