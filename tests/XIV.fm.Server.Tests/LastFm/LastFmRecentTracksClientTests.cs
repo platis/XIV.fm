@@ -53,9 +53,9 @@ public sealed class LastFmRecentTracksClientTests
               "name": "Test Track",
               "artist": { "#text": "Test Artist" },
               "image": [
-                { "#text": "https://images.example.com/small.jpg", "size": "small" },
-                { "#text": "http://images.example.com/insecure.jpg", "size": "large" },
-                { "#text": "https://images.example.com/extra-large.jpg", "size": "extralarge" }
+                { "#text": "https://lastfm.freetls.fastly.net/i/u/34s/small.jpg", "size": "small" },
+                { "#text": "http://lastfm.freetls.fastly.net/i/u/174s/insecure.jpg", "size": "large" },
+                { "#text": "https://lastfm.freetls.fastly.net/i/u/300x300/extra-large.jpg", "size": "extralarge" }
               ],
               "@attr": { "nowplaying": "true" }
             }] } }
@@ -68,8 +68,33 @@ public sealed class LastFmRecentTracksClientTests
             CancellationToken.None);
 
         Assert.Equal(
-            new Uri("https://images.example.com/extra-large.jpg"),
+            new Uri("https://lastfm.freetls.fastly.net/i/u/300x300/extra-large.jpg"),
             observation.Track?.AlbumArtUrl);
+    }
+
+    [Fact]
+    public async Task DropsArtworkHostedOutsideLastFm()
+    {
+        const string json = """
+            { "recenttracks": { "track": [{
+              "name": "Test Track",
+              "artist": { "#text": "Test Artist" },
+              "image": [
+                { "#text": "https://images.example.com/cover.jpg", "size": "extralarge" },
+                { "#text": "https://lastfm.freetls.fastly.net.example.com/cover.jpg", "size": "mega" }
+              ],
+              "@attr": { "nowplaying": "true" }
+            }] } }
+            """;
+        using var httpClient = new HttpClient(new JsonHandler(json));
+        var client = CreateClient(httpClient, TimeProvider.System, artworkEnabled: true);
+
+        var observation = await client.GetCurrentAsync(
+            new LastFmAccountIdentity("CanonicalListener"),
+            CancellationToken.None);
+
+        Assert.NotNull(observation.Track);
+        Assert.Null(observation.Track.AlbumArtUrl);
     }
 
     [Fact]

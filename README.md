@@ -112,7 +112,7 @@ The normal client uses the invited public HTTPS endpoint automatically; explicit
 
 ## Toolchain
 
-- .NET SDK 10.0.301
+- .NET SDK 10.0.404
 - Dalamud.NET.Sdk 15.0.0
 - Dalamud API 15 development distribution
 

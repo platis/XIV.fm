@@ -31,7 +31,7 @@ public sealed class OverlayCardTests
     [Fact]
     public void PlayingStateCarriesOnlySafeHttpsArtwork()
     {
-        var safeArtwork = new Uri("https://cdn.example.com/cover.png");
+        var safeArtwork = new Uri("https://lastfm.freetls.fastly.net/i/u/300x300/cover.png");
         var safe = OverlayCard.LocalListening(
             Character,
             new ListeningState(
@@ -58,8 +58,8 @@ public sealed class OverlayCardTests
     [Fact]
     public void ChangedListeningStateAdvancesTitleAndArtworkTogether()
     {
-        var firstArtwork = new Uri("https://cdn.example.com/first.png");
-        var secondArtwork = new Uri("https://cdn.example.com/second.png");
+        var firstArtwork = new Uri("https://lastfm.freetls.fastly.net/i/u/300x300/first.png");
+        var secondArtwork = new Uri("https://lastfm.freetls.fastly.net/i/u/300x300/second.png");
         var first = OverlayCard.LocalListening(
             Character,
             new ListeningState(
