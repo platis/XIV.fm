@@ -146,6 +146,12 @@ Run the PostgreSQL and Redis tests, which need Docker:
 ./scripts/test-containers.sh
 ```
 
+Run the 15-minute load test against a disposable stack and a fake Last.fm (see `docs/load-test.md`):
+
+```bash
+./scripts/load-test.sh <results-directory>
+```
+
 Equivalent commands for `check.sh`:
 
 ```bash

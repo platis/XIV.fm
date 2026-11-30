@@ -150,7 +150,8 @@ This phase is intentionally collaborative with the product owner.
 - [ ] Build a pinned non-root ARM64 image.
 - [ ] Add reviewed Compose/Nginx definitions in the infrastructure repository.
 - [ ] Configure secrets outside Git, HTTPS, alerts, and rollback. Off-site backups and restore tests are out of scope by owner decision (2026-11-28): the service holds no important data, and a lost database means users link again.
-- [ ] Load-test 100 guaranteed worst-case active listeners, 200 expected mixed-use linked users, and at least 1,000 concurrent plugin sessions.
+- [x] Load-test 100 guaranteed worst-case active listeners, 200 expected mixed-use linked users, and at least 1,000 concurrent plugin sessions. Done 2026-11-28 (`docs/load-test.md`): sync, failure, outage and restart thresholds passed and the 3.5 requests/second ceiling held.
+- [ ] Decide how to handle track-change latency above about 50 active accounts. At 200 accounts the request budget stretches polls to about 57 s, so the 30-second target is missed (p95 52 s).
 - [ ] Validate that the global Last.fm budget cannot be exceeded under reconnects, retries, or manual actions.
 - [x] ~~Obtain and record Last.fm confirmation for the planned public user/request volume.~~ Dropped by owner decision (2026-11-28): Last.fm will not be contacted before launch. The internal 3.5 requests/second ceiling stays the only limit, so the load test must show it holds.
 - [ ] Complete security, privacy, Dalamud policy, dependency, and operational reviews.

@@ -1,0 +1,128 @@
+# Disposable XIV.fm load-test stack. Every service sits on one internal network with no published ports,
+# so nothing here can reach the real Last.fm or the internet. Limits match the production stack, and low
+# CPU shares let live services on the host win any contention.
+x-low-priority: &low-priority
+  cpu_shares: 256
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - load
+
+services:
+  api:
+    <<: *low-priority
+    build:
+      context: ../..
+      dockerfile: src/XIV.fm.Server.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      XIVFM_STORAGE_MODE: durable
+      XIVFM_APPLY_MIGRATIONS: "true"
+      XIVFM_PUBLIC_BASE_URL: http://api:8080/
+      XIVFM_LASTFM_API_KEY: load-test-key-not-real
+      XIVFM_LASTFM_SHARED_SECRET: load-test-secret-not-real
+      XIVFM_LASTFM_API_BASE_URL: http://fake-lastfm:8080/2.0/
+      XIVFM_LASTFM_ARTWORK_ENABLED: "true"
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=xivfm;Username=xivfm;Password=${POSTGRES_PASSWORD:?required}
+      ConnectionStrings__Redis: redis:6379,abortConnect=false
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 768M
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      fake-lastfm:
+        condition: service_healthy
+
+  postgres:
+    <<: *low-priority
+    image: postgres:17-alpine@sha256:742f40ea20b9ff2ff31db5458d127452988a2164df9e17441e191f3b72252193
+    environment:
+      POSTGRES_DB: xivfm
+      POSTGRES_USER: xivfm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    tmpfs:
+      - /var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xivfm -d xivfm"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    <<: *low-priority
+    image: redis:8-alpine@sha256:9d317178eceac8454a2284a9e6df2466b93c745529947f0cd42a0fa9609d7005
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    tmpfs:
+      - /data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  fake-lastfm:
+    <<: *low-priority
+    image: python:3.13.7-alpine3.22@sha256:9ba6d8cbebf0fb6546ae71f2a1c14f6ffd2fdab83af7fa5669734ef30ad48844
+    command: ["python", "-I", "/load/fake_lastfm.py"]
+    volumes:
+      - ./fake_lastfm.py:/load/fake_lastfm.py:ro
+    read_only: true
+    user: "65534:65534"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  k6:
+    <<: *low-priority
+    image: grafana/k6:1.3.0@sha256:3ddc8b1a33a2c3d8edc6e99b6a762ae36cba08788463458f5e6a7703e14eb77d
+    profiles: ["run"]
+    environment:
+      XIVFM_BASE_URL: http://api:8080
+      FAKE_LASTFM_URL: http://fake-lastfm:8080
+      DURATION_SECONDS: ${DURATION_SECONDS:-900}
+      K6_NO_USAGE_REPORT: "true"
+    volumes:
+      - ./sync.js:/load/sync.js:ro
+      - ${LOAD_DATA_DIR:?required}/installations.json:/load/installations.json:ro
+      - ${LOAD_DATA_DIR:?required}/results:/results
+    command: ["run", "--quiet", "--summary-export", "/results/k6-summary.json", "/load/sync.js"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+networks:
+  load:
+    internal: true

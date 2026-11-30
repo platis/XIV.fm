@@ -144,7 +144,9 @@ var lastFmArtworkEnabled = bool.TryParse(
 builder.Services.AddSingleton(new LastFmAuthorizationOptions(
     builder.Configuration["XIVFM_LASTFM_API_KEY"],
     builder.Configuration["XIVFM_LASTFM_SHARED_SECRET"],
-    LastFmAuthorizationOptions.DefaultApiBaseUri,
+    LastFmApiBase.Resolve(
+        builder.Configuration[LastFmApiBase.ConfigurationKey],
+        builder.Environment.IsDevelopment()),
     LastFmAuthorizationOptions.DefaultBrowserBaseUri,
     lastFmArtworkEnabled));
 builder.Services.AddHttpClient<LastFmAuthorizationClient>(ConfigureLastFmHttpClient);
