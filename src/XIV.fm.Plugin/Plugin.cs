@@ -122,7 +122,6 @@ public sealed class Plugin : IDalamudPlugin
             this.artworkCache,
             nearbyArtwork,
             () => this.CurrentDutyPolicy);
-        CardFont.Initialize(this.pluginInterface.UiBuilder);
         this.cardRenderer = new NameplateCardRenderer(
             objectTable,
             gameGui,
@@ -251,7 +250,6 @@ public sealed class Plugin : IDalamudPlugin
         this.pluginInterface.UiBuilder.Draw -= this.cardRenderer.Draw;
         this.pluginInterface.UiBuilder.Draw -= this.windowSystem.Draw;
         this.windowSystem.RemoveAllWindows();
-        CardFont.Dispose();
         this.commandManager.RemoveHandler(CommandName);
         this.overlayDtrBarController.Dispose();
         this.artworkCoordinator.Dispose();

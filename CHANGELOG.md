@@ -4,6 +4,12 @@ All notable XIV.fm changes are documented here. Development builds remain prerel
 
 ## Unreleased
 
+## [0.1.48] - 2026-11-30
+
+### Removed
+
+- The card font with extra Windows glyphs from 0.1.47; it did not take effect in game. Cards use Dalamud's default font again, so some Chinese, Korean and accented titles show boxes.
+
 ## [0.1.47] - 2026-11-30
 
 ### Fixed
