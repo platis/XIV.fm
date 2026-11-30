@@ -2,9 +2,7 @@
 
 XIV.fm is a Dalamud plugin for Final Fantasy XIV that shows what you're listening to on Last.fm on a small card above your character, for the friends and nearby players you choose.
 
-<p align="center"><img src="docs/images/cards.svg" alt="Two XIV.fm listening cards" width="640"></p>
-
-<p align="center"><sub>Settings images are drawings of the plugin's windows; covers © their artists and labels.</sub></p>
+<p align="center"><img src="docs/images/in-game.webp" alt="An XIV.fm listening card above a character in Final Fantasy XIV, showing take me by the hand by Oklou" width="520"></p>
 
 It's in **beta**. Builds are prereleases from this repository, not the official Dalamud plugin list.
 
@@ -55,6 +53,8 @@ Invitations work once and expire after seven days. You can share with up to five
 
 ## Cards
 
+<p align="center"><img src="docs/images/cards.svg" alt="Two XIV.fm listening cards" width="560"></p>
+
 - Cards appear only while a track is playing, and follow characters as they move, emote or mount.
 - Other players' cards show within 8 yalms by default and shrink with distance.
 - **Hold Alt** to interact with cards: click to open the track on Last.fm, right-click to hide that player. Hidden players can be shown again in the **Privacy** tab. Without Alt, cards never get in the way of clicks.
@@ -81,6 +81,8 @@ Invitations work once and expire after seven days. You can share with up to five
 - A new track usually shows within half a minute. Some scrobblers report "now playing" to Last.fm late, and XIV.fm can only show what Last.fm knows.
 - Titles in a few scripts, such as simplified Chinese or some accented letters, may show as boxes: Dalamud's default font doesn't include them.
 - Tracks without a cover show a placeholder.
+
+<sub>Settings images are drawings of the plugin's windows. Album covers belong to their artists and labels.</sub>
 
 ## Privacy
 
